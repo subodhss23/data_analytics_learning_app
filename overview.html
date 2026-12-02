@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Query &amp; Frame — Architecture Atlas</title>
+<meta name="description" content="The product, journey, curriculum, system, data, grading, security, deployment, and design of Query & Frame." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f3efe6;
+    --paper-2: #eae4d7;
+    --paper-3: #dfd7c7;
+    --ink: #141311;
+    --ink-soft: #4c4842;
+    --ink-mute: #6b655c;
+    --rule: #d2c8b8;
+    --rule-strong: #b8ac98;
+    --vermilion: #c13d25;
+    --vermilion-dark: #a62f1a;
+    --vermilion-wash: #f3d9d1;
+    --forest: #1e3b32;
+    --forest-wash: #dce6df;
+    --ochre: #b07a23;
+    --ochre-wash: #f1e4c9;
+    --sky: #4f7180;
+    --sky-wash: #dbe5e9;
+    --code-bg: #171614;
+    --code-ink: #ede7da;
+    --code-mute: #8e877b;
+    --code-rule: #302d28;
+    --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --font-ui: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    --max: 1220px;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+  ::selection { background: var(--vermilion); color: #fff; }
+  a { color: inherit; text-decoration: none; }
+  p, h1, h2, h3, h4, ul, ol, table, figure { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; line-height: 1.08; letter-spacing: -0.015em; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .kicker::before { content: ""; width: 20px; height: 1px; background: var(--vermilion); }
+  .wrap { width: min(100% - 48px, var(--max)); margin-inline: auto; }
+
+  /* Masthead */
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(243, 239, 230, 0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .masthead__inner {
+    width: min(100% - 48px, var(--max));
+    margin-inline: auto;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+  .brand__mark {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+  }
+  .brand__mark::before, .brand__mark::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--vermilion);
+  }
+  .brand__mark::before { top: -2px; left: -2px; }
+  .brand__mark::after { bottom: -2px; right: -2px; }
+  .brand__words { display: flex; flex-direction: column; gap: 2px; }
+  .brand__name { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; line-height: 1; }
+  .brand__issue { font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.08em; color: var(--ink-mute); }
+  .atlas-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .atlas-nav::-webkit-scrollbar { display: none; }
+  .atlas-nav a {
+    white-space: nowrap;
+    padding: 8px 8px;
+    color: var(--ink-mute);
+    font-size: 11px;
+    font-weight: 600;
+    border-bottom: 1px solid transparent;
+  }
+  .atlas-nav a:hover, .atlas-nav a.is-active { color: var(--ink); border-bottom-color: var(--vermilion); }
+  .print-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: var(--paper-2); border-color: var(--ink); }
+
+  /* Cover */
+  .cover {
+    border-bottom: 1px solid var(--rule);
+    padding: 72px 0 64px;
+  }
+  .cover__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 64px;
+    align-items: end;
+  }
+  .cover h1 {
+    margin-top: 22px;
+    font-size: clamp(3.4rem, 7.2vw, 6.6rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    max-width: 11ch;
+  }
+  .cover h1 em { color: var(--vermilion); font-weight: 300; }
+  .cover__lede { max-width: 52ch; margin-top: 24px; color: var(--ink-soft); font-size: 17px; line-height: 1.6; }
+  .cover__meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 30px; color: var(--ink-mute); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.02em; }
+  .spec-sheet { border: 1px solid var(--ink); background: var(--paper-2); padding: 18px; box-shadow: 8px 8px 0 rgba(20,19,17,0.05); }
+  .spec-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+  .spec-sheet__body { display: flex; flex-direction: column; }
+  .spec-row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 11px; }
+  .spec-row:last-child { border-bottom: 0; }
+  .spec-row span:first-child { color: var(--ink-mute); font-family: var(--font-mono); font-size: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .spec-sheet__foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--ink-mute); font-size: 9px; }
+
+  /* Sections */
+  .section { padding: 68px 0; border-bottom: 1px solid var(--rule); }
+  .section:last-of-type { border-bottom: 0; }
+  .section__head { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 34px; }
+  .section__num { font-family: var(--font-mono); font-size: 11px; color: var(--vermilion); padding-top: 7px; }
+  .section__title { font-size: clamp(2.2rem, 4.4vw, 3.8rem); font-weight: 400; line-height: 1.02; }
+  .section__lede { max-width: 62ch; margin-top: 12px; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .panel { border-top: 1px solid var(--ink); padding-top: 16px; }
+  .panel h3 { font-size: 24px; margin-top: 5px; }
+  .panel p { margin-top: 8px; color: var(--ink-mute); font-size: 12px; line-height: 1.55; }
+  .panel .num { font-family: var(--font-mono); font-size: 10px; color: var(--vermilion); }
+  .note { border-left: 2px solid var(--vermilion); background: var(--paper-2); padding: 16px 18px; }
+  .note strong { display: block; font-size: 12px; }
+  .note p { margin-top: 4px; color: var(--ink-mute); font-size: 12px; line-height: 1.55; }
+
+  .route-split { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--ink); }
+  .route { padding: 24px; border-right: 1px solid var(--rule); }
+  .route:last-child { border-right: 0; }
+  .route__mark { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--ink); font-family: var(--font-display); font-size: 18px; margin-bottom: 18px; }
+  .route h3 { font-size: 38px; font-weight: 350; }
+  .route p { max-width: 38ch; margin-top: 8px; color: var(--ink-mute); font-size: 12px; line-height: 1.55; }
+  .route ul { display: flex; flex-direction: column; gap: 5px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 11px; }
+  .route li::before { content: "—"; color: var(--vermilion); margin-right: 7px; }
+
+  /* Journey */
+  .journey { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--ink); }
+  .journey__step { padding: 16px 14px 16px 0; border-right: 1px solid var(--rule); min-height: 190px; }
+  .journey__step:last-child { border-right: 0; }
+  .journey__step .num { font-family: var(--font-mono); font-size: 10px; color: var(--vermilion); }
+  .journey__step h4 { margin-top: 8px; font-size: 18px; line-height: 1.1; }
+  .journey__step p { margin-top: 6px; color: var(--ink-mute); font-size: 10px; line-height: 1.45; }
+  .journey__step .state { display: inline-block; margin-top: 10px; font-family: var(--font-mono); font-size: 8px; color: var(--forest); border: 1px solid var(--forest); padding: 2px 5px; }
+  .blueprint { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 11px; }
+  .blueprint th, .blueprint td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .blueprint th { color: var(--ink-mute); font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  .blueprint td:first-child { color: var(--ink); font-weight: 600; }
+
+  /* Curriculum */
+  .module-list { border-top: 1px solid var(--ink); }
+  .module-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 120px 80px; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .module-row .n { font-family: var(--font-display); font-size: 27px; font-weight: 300; color: var(--ink-mute); }
+  .module-row h4 { font-size: 19px; }
+  .module-row p { margin-top: 2px; color: var(--ink-mute); font-size: 10px; line-height: 1.4; }
+  .module-row .meta { color: var(--ink-mute); font-family: var(--font-mono); font-size: 8px; text-align: right; }
+  .module-row .count { color: var(--ink-soft); font-family: var(--font-mono); font-size: 9px; text-align: right; }
+
+  /* Diagrams */
+  .diagram-wrap { margin-top: 22px; border: 1px solid var(--ink); background: var(--paper-2); }
+  .diagram-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+  .diagram-toolbar .kicker::before { display: none; }
+  .toggle { display: inline-flex; border: 1px solid var(--rule-strong); }
+  .toggle button { border: 0; background: transparent; padding: 5px 10px; font-family: var(--font-mono); font-size: 9px; color: var(--ink-mute); cursor: pointer; }
+  .toggle button.is-active { background: var(--ink); color: var(--paper); }
+  .diagram { display: none; padding: 18px; }
+  .diagram.is-active { display: block; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .diagram .caption { margin-top: 10px; color: var(--ink-mute); font-size: 10px; line-height: 1.5; }
+  .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+  .box-soft { fill: var(--paper-2); stroke: var(--rule-strong); stroke-width: 1; }
+  .box-dark { fill: var(--ink); stroke: var(--ink); }
+  .box-accent { fill: var(--vermilion-wash); stroke: var(--vermilion); }
+  .box-forest { fill: var(--forest-wash); stroke: var(--forest); }
+  .label { fill: var(--ink); font-family: var(--font-ui); font-size: 11px; font-weight: 600; }
+  .label-sm { fill: var(--ink-mute); font-family: var(--font-mono); font-size: 8px; }
+  .label-light { fill: var(--paper); font-family: var(--font-ui); font-size: 11px; font-weight: 600; }
+  .label-light-sm { fill: rgba(243,239,230,0.62); font-family: var(--font-mono); font-size: 8px; }
+  .arrow { stroke: var(--vermilion); stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+  .arrow-muted { stroke: var(--rule-strong); stroke-width: 1.2; fill: none; marker-end: url(#arrow-muted); }
+  .diagram-note { fill: var(--ink-mute); font-family: var(--font-mono); font-size: 8px; }
+
+  /* Data */
+  .table-card { border: 1px solid var(--rule); background: var(--paper); padding: 14px; }
+  .table-card h4 { font-size: 18px; }
+  .table-card .grain { margin-top: 3px; color: var(--vermilion-dark); font-family: var(--font-mono); font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .table-card ul { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; color: var(--ink-mute); font-family: var(--font-mono); font-size: 9px; }
+  .table-card li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--rule); padding-bottom: 3px; }
+  .table-card li span:last-child { color: var(--ink-soft); }
+
+  /* Grading */
+  .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .pipeline__step { position: relative; padding: 16px 14px 16px 0; border-right: 1px solid var(--rule); }
+  .pipeline__step:last-child { border-right: 0; }
+  .pipeline__step .n { color: var(--vermilion); font-family: var(--font-mono); font-size: 9px; }
+  .pipeline__step h4 { margin-top: 6px; font-size: 17px; }
+  .pipeline__step p { margin-top: 4px; color: var(--ink-mute); font-size: 10px; line-height: 1.45; }
+  .check-table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 11px; }
+  .check-table th, .check-table td { padding: 8px 10px; border-bottom: 1px solid var(--rule); text-align: left; }
+  .check-table th { color: var(--ink-mute); font-size: 8px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .check-table td:first-child { font-family: var(--font-mono); font-size: 9px; color: var(--vermilion-dark); }
+
+  /* Security */
+  .threat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .threat { border: 1px solid var(--rule); padding: 12px; background: var(--paper); }
+  .threat h4 { font-size: 16px; }
+  .threat p { margin-top: 4px; color: var(--ink-mute); font-size: 10px; line-height: 1.45; }
+
+  /* Delivery */
+  .phase-list { display: flex; flex-direction: column; border-top: 1px solid var(--ink); }
+  .phase { display: grid; grid-template-columns: 70px minmax(0, 1fr) 160px; gap: 16px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .phase .n { color: var(--vermilion); font-family: var(--font-mono); font-size: 10px; }
+  .phase h4 { font-size: 20px; }
+  .phase p { margin-top: 3px; color: var(--ink-mute); font-size: 11px; line-height: 1.5; }
+  .phase .when { color: var(--ink-mute); font-family: var(--font-mono); font-size: 8px; text-align: right; }
+
+  /* Design */
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
+  .swatch { border: 1px solid var(--rule); }
+  .swatch__color { height: 54px; }
+  .swatch__label { padding: 6px; font-family: var(--font-mono); font-size: 8px; color: var(--ink-mute); }
+  .type-specimen { border-top: 1px solid var(--ink); padding-top: 16px; }
+  .type-specimen .display { font-family: var(--font-display); font-size: 58px; line-height: 0.95; font-weight: 350; }
+  .type-specimen .body { margin-top: 8px; max-width: 48ch; color: var(--ink-soft); font-size: 14px; }
+  .type-specimen .mono { margin-top: 6px; color: var(--ink-mute); font-size: 10px; }
+  .component-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; padding: 9px 14px; font-family: var(--font-ui); font-size: 11px; font-weight: 600; }
+  .btn-ink { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .btn-vermilion { background: var(--vermilion); color: white; border-color: var(--vermilion); }
+  .btn-ghost { border-color: var(--rule-strong); color: var(--ink); }
+  .code-sample { margin-top: 14px; background: var(--code-bg); border: 1px solid var(--code-rule); color: var(--code-ink); padding: 14px; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.6; overflow-x: auto; }
+  .code-sample .k { color: #e0a06b; }
+  .code-sample .s { color: #a8c59a; }
+  .code-sample .c { color: #777166; }
+  .mini-result { margin-top: 14px; border-collapse: collapse; font-family: var(--font-mono); font-size: 9px; }
+  .mini-result th, .mini-result td { border-bottom: 1px solid var(--rule); padding: 5px 9px; text-align: left; }
+  .mini-result th { color: var(--ink-mute); font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .mini-result td:last-child { text-align: right; }
+
+  /* Footer */
+  .footer { padding: 42px 0 64px; border-top: 1px solid var(--rule); background: var(--paper-2); }
+  .footer__grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; }
+  .footer p { color: var(--ink-mute); font-size: 11px; line-height: 1.55; }
+  .footer a { color: var(--ink-soft); font-size: 11px; }
+  .footer a:hover { color: var(--vermilion-dark); }
+  .footer__links { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .footer__copy { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 8px; color: var(--ink-mute); }
+
+  .reveal { opacity: 1; transform: none; }
+
+  @media (max-width: 1000px) {
+    .cover__grid, .grid-2 { grid-template-columns: 1fr; gap: 28px; }
+    .journey { grid-template-columns: repeat(3, 1fr); }
+    .journey__step { border-bottom: 1px solid var(--rule); }
+    .grid-4, .threat-grid { grid-template-columns: 1fr 1fr; }
+    .pipeline { grid-template-columns: 1fr 1fr; }
+    .pipeline__step { border-bottom: 1px solid var(--rule); }
+    .swatches { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .wrap, .masthead__inner { width: min(100% - 28px, var(--max)); }
+    .brand__issue { display: none; }
+    .atlas-nav { order: 3; width: 100%; margin: 0; padding-bottom: 6px; }
+    .masthead__inner { flex-wrap: wrap; padding-top: 10px; }
+    .print-btn { margin-left: auto; }
+    .cover { padding: 44px 0; }
+    .cover h1 { font-size: 3.2rem; }
+    .section { padding: 48px 0; }
+    .section__head { grid-template-columns: 1fr; gap: 6px; }
+    .section__num { padding-top: 0; }
+    .grid-3, .grid-4, .threat-grid, .route-split, .journey, .pipeline, .footer__grid { grid-template-columns: 1fr; }
+    .route { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .route:last-child { border-bottom: 0; }
+    .journey__step { border-right: 0; min-height: auto; }
+    .module-row { grid-template-columns: 34px minmax(0, 1fr) 70px; }
+    .module-row .meta { display: none; }
+    .phase { grid-template-columns: 44px minmax(0, 1fr); }
+    .phase .when { grid-column: 2; text-align: left; }
+    .swatches { grid-template-columns: 1fr 1fr; }
+    .diagram { padding: 10px; }
+    .blueprint { display: block; overflow-x: auto; }
+    .spec-sheet { box-shadow: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; }
+  }
+  @media print {
+    body::before, .masthead, .print-btn, .diagram-toolbar .toggle, .footer { display: none !important; }
+    .cover { padding: 20px 0; }
+    .section { break-inside: avoid; padding: 24px 0; }
+    .diagram { display: block !important; }
+    .diagram:not(.is-active) { display: none !important; }
+    .reveal { opacity: 1; transform: none; }
+    a { text-decoration: underline; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="brand" href="#top" aria-label="Query & Frame atlas home">
+      <span class="brand__mark" aria-hidden="true">Q&amp;F</span>
+      <span class="brand__words">
+        <span class="brand__name">QUERY &amp; FRAME</span>
+        <span class="brand__issue">ARCHITECTURE ATLAS · ISSUE 01</span>
+      </span>
+    </a>
+    <nav class="atlas-nav" aria-label="Atlas sections">
+      <a href="#product">Product</a>
+      <a href="#journey">Journey</a>
+      <a href="#curriculum">Curriculum</a>
+      <a href="#system">System</a>
+      <a href="#data">Data</a>
+      <a href="#grading">Grading</a>
+      <a href="#security">Security</a>
+      <a href="#delivery">Delivery</a>
+      <a href="#design">Design</a>
+    </nav>
+    <button class="print-btn" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="cover">
+    <div class="wrap cover__grid">
+      <div>
+        <div class="kicker">Product &amp; architecture atlas · v0.1</div>
+        <h1>Two tools.<br /><em>One analysis mind.</em></h1>
+        <p class="cover__lede">
+          Query &amp; Frame is a practice-first studio for people who already know a little SQL and
+          pandas — and want to become analysts a team can trust. This atlas explains the product,
+          the learner journey, the curriculum, the system, the data, the grading, the security, the
+          deployment, and the design in one place.
+        </p>
+        <div class="cover__meta">
+          <span>Issue 01 · 2026</span>
+          <span>6 modules · 24 lessons · 36 problems</span>
+          <span>SQL + pandas</span>
+          <span>Prototype → Podman / PostgreSQL</span>
+        </div>
+      </div>
+      <aside class="spec-sheet">
+        <div class="spec-sheet__head">
+          <span class="kicker">Specification</span>
+          <span class="mono">QF-ATLAS-001</span>
+        </div>
+        <div class="spec-sheet__body">
+          <div class="spec-row"><span>Product</span><span>Query &amp; Frame</span></div>
+          <div class="spec-row"><span>Category</span><span>Professional data-analysis practice</span></div>
+          <div class="spec-row"><span>Audience</span><span>Working knowledge → job-ready</span></div>
+          <div class="spec-row"><span>Routes</span><span>SQL / pandas, switchable per brief</span></div>
+          <div class="spec-row"><span>Loop</span><span>Brief → run → check → chart → readout</span></div>
+          <div class="spec-row"><span>Prototype</span><span>Vite + React + DuckDB-WASM + Pyodide</span></div>
+          <div class="spec-row"><span>Production</span><span>FastAPI + PostgreSQL 16 + Podman</span></div>
+          <div class="spec-row"><span>Design</span><span>Signal &amp; Ink</span></div>
+        </div>
+        <div class="spec-sheet__foot">
+          This document is a working architectural artifact. It is not a marketing page.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section reveal" id="product">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">01</span>
+        <div>
+          <h2 class="section__title">The product thesis</h2>
+          <p class="section__lede">
+            Most platforms stop at a correct query. Real analyst work ends at a decision. Query &amp;
+            Frame teaches the whole loop — and makes the learner choose the instrument.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="panel">
+          <span class="num">01</span>
+          <h3>Practice is the product</h3>
+          <p>Every lesson ends in a brief. Every brief ends in a result, a chart, and a readout. No passive video.</p>
+        </article>
+        <article class="panel">
+          <span class="num">02</span>
+          <h3>The route is a lens</h3>
+          <p>SQL and pandas are not separate courses. They are two ways to think about the same question.</p>
+        </article>
+        <article class="panel">
+          <span class="num">03</span>
+          <h3>Evidence over points</h3>
+          <p>A skill is demonstrated by work, not by opening a page. Dual proof shows range.</p>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top: 28px;">
+        <strong>The differentiator</strong>
+        <p>
+          A route-switchable brief plus a mandatory readout. The learner cannot stop at “the query
+          ran.” They have to explain what it means, what it does not mean, and what to do next.
+        </p>
+      </div>
+
+      <div class="route-split" style="margin-top: 28px;">
+        <article class="route">
+          <div class="route__mark">S</div>
+          <h3>SQL</h3>
+          <p>Start where the data lives. Filter, join, aggregate, and window your way to an answer.</p>
+          <ul>
+            <li>Set-based thinking</li>
+            <li>Warehouse fluency</li>
+            <li>Interview-ready patterns</li>
+          </ul>
+        </article>
+        <article class="route">
+          <div class="route__mark">P</div>
+          <h3>pandas</h3>
+          <p>Start where the analysis moves. Load, reshape, merge, and narrate in Python.</p>
+          <ul>
+            <li>DataFrame thinking</li>
+            <li>Reproducible transformation</li>
+            <li>Python-heavy team fluency</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="journey">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">02</span>
+        <div>
+          <h2 class="section__title">The learner journey</h2>
+          <p class="section__lede">
+            The first 15 minutes must produce a real result and a real readout. The desk answers
+            “what next?” in five seconds on every return.
+          </p>
+        </div>
+      </div>
+
+      <div class="journey">
+        <div class="journey__step"><span class="num">00:00</span><h4>Discover</h4><p>A real brief, not a feature grid.</p><span class="state">curious</span></div>
+        <div class="journey__step"><span class="num">00:02</span><h4>Choose</h4><p>SQL or pandas. Switch later.</p><span class="state">relieved</span></div>
+        <div class="journey__step"><span class="num">00:04</span><h4>Onboard</h4><p>Three questions. No account wall.</p><span class="state">impatient</span></div>
+        <div class="journey__step"><span class="num">00:07</span><h4>First frame</h4><p>Inspect, edit, run.</p><span class="state">focused</span></div>
+        <div class="journey__step"><span class="num">00:12</span><h4>First readout</h4><p>Answer, evidence, caveat.</p><span class="state">proud</span></div>
+        <div class="journey__step"><span class="num">00:15</span><h4>Return</h4><p>One next action. Evidence grows.</p><span class="state">capable</span></div>
+      </div>
+
+      <table class="blueprint">
+        <thead>
+          <tr><th>Moment</th><th>Frontstage</th><th>Backstage</th><th>System</th><th>Metric</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Choose route</td><td>Route panels + sample</td><td>Save preference</td><td>Local profile / API</td><td>Route completion</td></tr>
+          <tr><td>First run</td><td>Editor + result</td><td>Boot engine; register CSV</td><td>DuckDB / Pyodide</td><td>First-run rate</td></tr>
+          <tr><td>Check</td><td>Check panel</td><td>Normalize; compare; evidence</td><td>Grader / server</td><td>Pass rate</td></tr>
+          <tr><td>Readout</td><td>Memo composer</td><td>Rubric; save artifact</td><td>Local / Postgres</td><td>Activation</td></tr>
+          <tr><td>Return</td><td>Desk</td><td>Compute next; streak</td><td>Progress service</td><td>D7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section reveal" id="curriculum">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">03</span>
+        <div>
+          <h2 class="section__title">The curriculum</h2>
+          <p class="section__lede">
+            Six modules, each with a business domain, one analytical idea, two lessons per route,
+            six shared briefs, and a deliberate quality trap.
+          </p>
+        </div>
+      </div>
+
+      <div class="module-list">
+        <div class="module-row"><span class="n">01</span><div><h4>Frame the Question</h4><p>SaaS growth · define the population, grain, and date boundary</p></div><span class="meta">saas_growth</span><span class="count">4 lessons · 6 briefs</span></div>
+        <div class="module-row"><span class="n">02</span><div><h4>Summarize the Signal</h4><p>E-commerce · aggregation, rates, discount bands, concentration</p></div><span class="meta">ecommerce</span><span class="count">4 lessons · 6 briefs</span></div>
+        <div class="module-row"><span class="n">03</span><div><h4>Join the Story</h4><p>Payments risk · joins, anti-joins, grain, merchant risk</p></div><span class="meta">payments_risk</span><span class="count">4 lessons · 6 briefs</span></div>
+        <div class="module-row"><span class="n">04</span><div><h4>Follow Time</h4><p>City services · time buckets, SLA, normalization, aging, rolling</p></div><span class="meta">city_services</span><span class="count">4 lessons · 6 briefs</span></div>
+        <div class="module-row"><span class="n">05</span><div><h4>Compare and Rank</h4><p>Marketing · ROAS, CAC, windows, pacing, best day</p></div><span class="meta">campaign_performance</span><span class="count">4 lessons · 6 briefs</span></div>
+        <div class="module-row"><span class="n">06</span><div><h4>Communicate the Finding</h4><p>Care operations · waits, readmissions, LWBS, scorecard</p></div><span class="meta">care_operations</span><span class="count">4 lessons · 6 briefs</span></div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 28px;">
+        <article class="panel"><span class="num">24</span><h3>lessons</h3><p>Two per route per module. Reading, one pattern, one checkpoint.</p></article>
+        <article class="panel"><span class="num">36</span><h3>briefs</h3><p>Shared across routes. Both solutions validated to the same expected result.</p></article>
+        <article class="panel"><span class="num">2</span><h3>projects</h3><p>Retention leak, service equity. Multi-step, ambiguous, portfolio-grade.</p></article>
+      </div>
+
+      <div class="note" style="margin-top: 28px;">
+        <strong>Evidence model</strong>
+        <p>
+          Lesson completion, route-specific problem proof, readout quality, project artifacts, and
+          dual proof. The evidence page links every skill back to the work that proved it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="system">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">04</span>
+        <div>
+          <h2 class="section__title">The system</h2>
+          <p class="section__lede">
+            The prototype is deliberately serverless: static app, real browser engines, local
+            progress. Production adds identity, persistence, server-authoritative grading, and
+            operational controls.
+          </p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <div class="diagram-toolbar">
+          <span class="kicker">Architecture</span>
+          <div class="toggle" role="group" aria-label="Architecture view">
+            <button type="button" class="is-active" data-view="prototype">Prototype</button>
+            <button type="button" data-view="production">Production</button>
+          </div>
+        </div>
+
+        <div class="diagram is-active" id="diagram-prototype">
+          <svg viewBox="0 0 1060 430" role="img" aria-label="Prototype architecture: browser app, content, datasets, DuckDB and Pyodide workers, local storage">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10" fill="#c13d25"/></marker>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10" fill="#b8ac98"/></marker>
+            </defs>
+            <rect x="30" y="30" width="250" height="360" class="box-soft"/>
+            <text x="48" y="56" class="label">Browser SPA</text>
+            <text x="48" y="72" class="label-sm">React + Vite + TypeScript</text>
+            <rect x="52" y="90" width="206" height="46" class="box"/>
+            <text x="66" y="110" class="label-sm">Pages / components</text>
+            <text x="66" y="124" class="label-sm">Signal &amp; Ink CSS</text>
+            <rect x="52" y="148" width="206" height="46" class="box"/>
+            <text x="66" y="168" class="label-sm">Progress provider</text>
+            <text x="66" y="182" class="label-sm">route, code, hints, readout</text>
+            <rect x="52" y="206" width="206" height="46" class="box"/>
+            <text x="66" y="226" class="label-sm">Grader</text>
+            <text x="66" y="240" class="label-sm">normalize + compare</text>
+            <rect x="52" y="264" width="206" height="46" class="box"/>
+            <text x="66" y="284" class="label-sm">Chart studio</text>
+            <text x="66" y="298" class="label-sm">custom SVG</text>
+            <rect x="52" y="322" width="206" height="46" class="box-forest"/>
+            <text x="66" y="342" class="label-sm">localStorage</text>
+            <text x="66" y="356" class="label-sm">versioned learner state</text>
+
+            <rect x="360" y="54" width="230" height="84" class="box"/>
+            <text x="378" y="78" class="label">Content bundle</text>
+            <text x="378" y="94" class="label-sm">curriculum.json</text>
+            <text x="378" y="108" class="label-sm">lessons · problems · expected</text>
+            <text x="378" y="122" class="label-sm">versioned, validated</text>
+
+            <rect x="360" y="168" width="230" height="80" class="box"/>
+            <text x="378" y="192" class="label">Static CSV</text>
+            <text x="378" y="208" class="label-sm">6 synthetic case files</text>
+            <text x="378" y="222" class="label-sm">served from /data</text>
+
+            <rect x="700" y="54" width="300" height="120" class="box-dark"/>
+            <text x="720" y="80" class="label-light">DuckDB-WASM worker</text>
+            <text x="720" y="98" class="label-light-sm">SQL engine in browser</text>
+            <text x="720" y="114" class="label-light-sm">CSV → tables → result</text>
+            <text x="720" y="130" class="label-light-sm">self-hosted wasm</text>
+            <text x="720" y="150" class="label-light-sm">lazy load · timeout</text>
+
+            <rect x="700" y="214" width="300" height="134" class="box-dark"/>
+            <text x="720" y="240" class="label-light">Pyodide worker</text>
+            <text x="720" y="258" class="label-light-sm">pandas in WebAssembly</text>
+            <text x="720" y="274" class="label-light-sm">DataFrame → JSON split</text>
+            <text x="720" y="290" class="label-light-sm">module worker · no UI block</text>
+            <text x="720" y="310" class="label-light-sm">~30 MB first load</text>
+
+            <path d="M280 270 C320 270 320 96 360 96" class="arrow"/>
+            <path d="M280 300 C320 300 320 208 360 208" class="arrow"/>
+            <path d="M590 100 C640 100 650 114 700 114" class="arrow"/>
+            <path d="M590 208 C640 208 650 280 700 280" class="arrow"/>
+            <path d="M850 330 C850 360 200 380 200 322" class="arrow" stroke-dasharray="3 4"/>
+            <text x="660" y="386" class="diagram-note">Results return to the SPA; the grader compares; evidence updates.</text>
+          </svg>
+          <p class="caption">No API, no database, no data leaving the machine. The prototype validates the learning experience before production complexity.</p>
+        </div>
+
+        <div class="diagram" id="diagram-production">
+          <svg viewBox="0 0 1060 520" role="img" aria-label="Production architecture: CDN, React SPA, FastAPI, PostgreSQL, Redis, object storage, worker, sandbox, AI, observability">
+            <defs>
+              <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10" fill="#c13d25"/></marker>
+              <marker id="arrow-muted2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10" fill="#b8ac98"/></marker>
+            </defs>
+            <rect x="30" y="40" width="220" height="90" class="box-soft"/>
+            <text x="48" y="66" class="label">Learner</text>
+            <text x="48" y="82" class="label-sm">browser · mobile · desktop</text>
+
+            <rect x="320" y="40" width="210" height="90" class="box"/>
+            <text x="338" y="66" class="label">Caddy / nginx</text>
+            <text x="338" y="82" class="label-sm">TLS · compression</text>
+            <text x="338" y="96" class="label-sm">SPA fallback</text>
+
+            <rect x="610" y="30" width="190" height="70" class="box"/>
+            <text x="628" y="54" class="label">Static web</text>
+            <text x="628" y="70" class="label-sm">nginx · CDN</text>
+
+            <rect x="610" y="126" width="190" height="76" class="box-accent"/>
+            <text x="628" y="150" class="label">FastAPI</text>
+            <text x="628" y="166" class="label-sm">auth · catalog · attempts</text>
+            <text x="628" y="180" class="label-sm">entitlements · progress</text>
+
+            <rect x="870" y="30" width="160" height="70" class="box"/>
+            <text x="888" y="54" class="label">Postgres 16</text>
+            <text x="888" y="70" class="label-sm">users · progress · billing</text>
+
+            <rect x="870" y="126" width="160" height="70" class="box"/>
+            <text x="888" y="150" class="label">Redis 7</text>
+            <text x="888" y="166" class="label-sm">sessions · queues</text>
+
+            <rect x="320" y="230" width="250" height="96" class="box"/>
+            <text x="338" y="256" class="label">Worker</text>
+            <text x="338" y="272" class="label-sm">grading · AI feedback</text>
+            <text x="338" y="286" class="label-sm">portfolio render · email</text>
+            <text x="338" y="306" class="label-sm">idempotent jobs</text>
+
+            <rect x="620" y="230" width="220" height="96" class="box-forest"/>
+            <text x="638" y="256" class="label">Sandboxed executor</text>
+            <text x="638" y="272" class="label-sm">SQL read-only role</text>
+            <text x="638" y="286" class="label-sm">Python: gVisor / nsjail</text>
+            <text x="638" y="306" class="label-sm">no network · limits</text>
+
+            <rect x="870" y="230" width="160" height="70" class="box"/>
+            <text x="888" y="254" class="label">Object storage</text>
+            <text x="888" y="270" class="label-sm">datasets · artifacts</text>
+
+            <rect x="320" y="380" width="220" height="78" class="box-soft"/>
+            <text x="338" y="404" class="label">AI provider</text>
+            <text x="338" y="420" class="label-sm">hint coach · readout feedback</text>
+
+            <rect x="620" y="380" width="220" height="78" class="box-soft"/>
+            <text x="638" y="404" class="label">Observability</text>
+            <text x="638" y="420" class="label-sm">logs · metrics · errors</text>
+
+            <path d="M250 85 L320 85" class="arrow"/>
+            <path d="M530 85 L610 65" class="arrow"/>
+            <path d="M530 85 L610 164" class="arrow"/>
+            <path d="M800 164 L870 65" class="arrow"/>
+            <path d="M800 164 L870 161" class="arrow"/>
+            <path d="M800 200 L620 278" class="arrow"/>
+            <path d="M570 278 L620 278" class="arrow"/>
+            <path d="M620 302 L530 302" class="arrow" stroke-dasharray="3 4"/>
+            <path d="M840 278 L870 265" class="arrow"/>
+            <path d="M570 278 L570 380" class="arrow" stroke-dasharray="3 4"/>
+            <path d="M620 325 C600 350 620 380 620 380" class="arrow-muted"/>
+            <text x="540" y="470" class="diagram-note">The browser previews; the server is authoritative for proof, persistence, and entitlements.</text>
+          </svg>
+          <p class="caption">Production separates the static app, the API, the worker, the sandbox, and data stores. The executor has no network and no application database access.</p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 24px;">
+        <article class="panel"><span class="num">Client</span><h3>React + Vite</h3><p>Static, fast, custom design. Engines lazy-load. No auth secrets in the browser.</p></article>
+        <article class="panel"><span class="num">API</span><h3>FastAPI</h3><p>OIDC, catalog, attempts, readouts, progress, entitlements, billing webhooks.</p></article>
+        <article class="panel"><span class="num">Data</span><h3>Postgres + Redis + objects</h3><p>Relational truth, sessions and queues, dataset and artifact storage.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="data">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">05</span>
+        <div>
+          <h2 class="section__title">The data</h2>
+          <p class="section__lede">
+            Six synthetic case files, each with a grain, a relationship, and a quality trap. Teaching
+            data is separate from learner data.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="table-card"><h4>SaaS Growth</h4><div class="grain">4 tables · subscription business</div><ul><li><span>accounts</span><span>420</span></li><li><span>subscriptions</span><span>408</span></li><li><span>events</span><span>5,101</span></li><li><span>support_tickets</span><span>650</span></li></ul></article>
+        <article class="table-card"><h4>Commerce Orders</h4><div class="grain">5 tables · DTC retail</div><ul><li><span>customers</span><span>1,000</span></li><li><span>orders</span><span>3,000</span></li><li><span>order_items</span><span>7,545</span></li><li><span>products</span><span>120</span></li><li><span>returns</span><span>420</span></li></ul></article>
+        <article class="table-card"><h4>Payments Risk</h4><div class="grain">4 tables · payments platform</div><ul><li><span>customers</span><span>1,500</span></li><li><span>merchants</span><span>150</span></li><li><span>transactions</span><span>8,000</span></li><li><span>chargebacks</span><span>180</span></li></ul></article>
+        <article class="table-card"><h4>City Services</h4><div class="grain">4 tables · 311 system</div><ul><li><span>neighborhoods</span><span>12</span></li><li><span>sla_targets</span><span>15</span></li><li><span>requests</span><span>2,000</span></li><li><span>budgets</span><span>14</span></li></ul></article>
+        <article class="table-card"><h4>Campaign Performance</h4><div class="grain">3 tables · growth marketing</div><ul><li><span>campaigns</span><span>40</span></li><li><span>daily_spend</span><span>4,642</span></li><li><span>conversions</span><span>2,387</span></li></ul></article>
+        <article class="table-card"><h4>Care Operations</h4><div class="grain">4 tables · synthetic hospital</div><ul><li><span>patients</span><span>850</span></li><li><span>departments</span><span>6</span></li><li><span>encounters</span><span>3,600</span></li><li><span>staffing</span><span>552</span></li></ul></article>
+      </div>
+
+      <div class="grid-2" style="margin-top: 28px;">
+        <div>
+          <h3 style="font-size: 26px; margin-bottom: 10px;">Content pipeline</h3>
+          <div class="code-sample" style="background: var(--paper); color: var(--ink); border-color: var(--rule); font-size: 11px;">
+            <div>authoring spec → dataset generation → schema validation</div>
+            <div>→ SQL/pandas execution → parity check → starter check</div>
+            <div>→ expected result → curriculum.json → app bundle</div>
+          </div>
+          <p style="margin-top: 10px; color: var(--ink-mute); font-size: 11px;">
+            If any step fails, the content does not ship. Starters that already pass are rejected.
+          </p>
+        </div>
+        <div class="note">
+          <strong>Separate data planes</strong>
+          <p>
+            Teaching data is synthetic and versioned with content. Learner data (identity, attempts,
+            readouts, progress) lives in PostgreSQL with row-level security. They never share a
+            schema.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="grading">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">06</span>
+        <div>
+          <h2 class="section__title">The grading loop</h2>
+          <p class="section__lede">
+            Deterministic checks for correctness; a rubric for communication; AI only as an optional
+            coach. The learner always sees why a result failed.
+          </p>
+        </div>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipeline__step"><span class="n">01</span><h4>Submit</h4><p>Code, route, attempt, content version.</p></div>
+        <div class="pipeline__step"><span class="n">02</span><h4>Normalize</h4><p>Columns, dates, numbers, nulls, order.</p></div>
+        <div class="pipeline__step"><span class="n">03</span><h4>Compare</h4><p>Shape, values, tolerance, order.</p></div>
+        <div class="pipeline__step"><span class="n">04</span><h4>Feedback</h4><p>First failing check + hint ladder.</p></div>
+        <div class="pipeline__step"><span class="n">05</span><h4>Evidence</h4><p>Skill proof, readout, dual proof.</p></div>
+      </div>
+
+      <table class="check-table">
+        <thead><tr><th>Check</th><th>Verifies</th><th>User message</th></tr></thead>
+        <tbody>
+          <tr><td>runs</td><td>No syntax/runtime error</td><td>“The query ran.”</td></tr>
+          <tr><td>columns</td><td>Required columns present</td><td>“Column conversion_rate is missing.”</td></tr>
+          <tr><td>row_count</td><td>Same number of rows</td><td>“Your result has 4 rows; expected 5.”</td></tr>
+          <tr><td>values</td><td>Cell values within tolerance</td><td>“Row 3, column revenue is off.”</td></tr>
+          <tr><td>order</td><td>Row order when required</td><td>“The rows are right; the order is off.”</td></tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="margin-top: 24px;">
+        <div class="note">
+          <strong>Why not LLM grading?</strong>
+          <p>
+            Slow, costly, non-deterministic, and hard to explain. The core loop needs a fast,
+            repeatable answer. AI is a coach, not the judge.
+          </p>
+        </div>
+        <div class="note" style="border-left-color: var(--forest);">
+          <strong>Why a readout?</strong>
+          <p>
+            A correct table is not an analysis. The readout forces answer, evidence, interpretation,
+            action, and caveat — the skills that make an analyst trusted.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="security">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">07</span>
+        <div>
+          <h2 class="section__title">Security &amp; trust</h2>
+          <p class="section__lede">
+            The prototype is honest about its boundary. Production treats learner code as hostile
+            and learner data as sensitive.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="font-size: 26px; margin-bottom: 10px;">Trust boundaries</h3>
+          <div class="code-sample" style="background: var(--paper); color: var(--ink); border-color: var(--rule); font-size: 10.5px; line-height: 1.7;">
+            Browser (untrusted)<br/>
+            &nbsp;&nbsp;↓ HTTPS<br/>
+            Reverse proxy / TLS<br/>
+            &nbsp;&nbsp;↓<br/>
+            Static web &nbsp;+&nbsp; API (trusted)<br/>
+            &nbsp;&nbsp;↓<br/>
+            Postgres / Redis / object storage<br/>
+            &nbsp;&nbsp;↓<br/>
+            Sandboxed executor (untrusted code)<br/>
+            &nbsp;&nbsp;no network · read-only mount · hard limits
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 26px; margin-bottom: 10px;">Controls</h3>
+          <div class="threat-grid" style="grid-template-columns: 1fr 1fr; margin-top: 0;">
+            <div class="threat"><h4>OIDC + PKCE</h4><p>State, nonce, secure session, rotation, CSRF.</p></div>
+            <div class="threat"><h4>RLS</h4><p>Every learner-owned table scoped to the authenticated user.</p></div>
+            <div class="threat"><h4>Sandbox</h4><p>No network, no app DB, CPU/memory/time limits.</p></div>
+            <div class="threat"><h4>Secrets</h4><p>Podman secrets, no client secrets, rotation.</p></div>
+            <div class="threat"><h4>CSP</h4><p>No raw HTML from learners; escaped highlighting; scoped workers.</p></div>
+            <div class="threat"><h4>Audit</h4><p>Admin actions, auth events, billing webhooks.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top: 24px;">
+        <strong>Prototype limitation</strong>
+        <p>
+          Client-side checks are tamperable. The prototype uses synthetic data and issues no paid
+          credentials. Production must execute server-side for paid or public proof.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="delivery">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">08</span>
+        <div>
+          <h2 class="section__title">Delivery</h2>
+          <p class="section__lede">
+            Static web, containerized API, PostgreSQL, Redis, object storage, and a sandbox — on
+            rootless Podman on AlmaLinux.
+          </p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <div class="diagram-toolbar"><span class="kicker">Podman topology</span><span class="mono" style="color: var(--ink-mute); font-size: 8px;">rootless · Quadlet · SELinux</span></div>
+        <div class="diagram is-active">
+          <svg viewBox="0 0 1060 250" role="img" aria-label="Podman deployment topology">
+            <rect x="30" y="80" width="150" height="80" class="box-soft"/><text x="48" y="106" class="label">Internet</text><text x="48" y="122" class="label-sm">80/443 only</text>
+            <rect x="230" y="70" width="190" height="100" class="box"/><text x="248" y="96" class="label">Caddy</text><text x="248" y="112" class="label-sm">TLS · HSTS</text><text x="248" y="126" class="label-sm">reverse proxy</text>
+            <rect x="480" y="40" width="190" height="70" class="box"/><text x="498" y="64" class="label">qf-web</text><text x="498" y="80" class="label-sm">nginx-unprivileged</text>
+            <rect x="480" y="140" width="190" height="70" class="box-accent"/><text x="498" y="164" class="label">qf-api</text><text x="498" y="180" class="label-sm">FastAPI · uvicorn</text>
+            <rect x="730" y="30" width="140" height="70" class="box"/><text x="748" y="54" class="label">qf-db</text><text x="748" y="70" class="label-sm">Postgres 16</text>
+            <rect x="730" y="120" width="140" height="70" class="box"/><text x="748" y="144" class="label">qf-redis</text><text x="748" y="160" class="label-sm">Redis 7</text>
+            <rect x="730" y="210" width="140" height="60" class="box"/><text x="748" y="234" class="label">qf-worker</text><text x="748" y="250" class="label-sm">grading · jobs</text>
+            <path d="M180 120 L230 120" class="arrow"/>
+            <path d="M420 105 L480 75" class="arrow"/>
+            <path d="M420 135 L480 175" class="arrow"/>
+            <path d="M670 75 L730 65" class="arrow-muted"/>
+            <path d="M670 175 L730 155" class="arrow-muted"/>
+            <path d="M670 190 L730 230" class="arrow-muted"/>
+            <text x="300" y="220" class="diagram-note">volumes: pgdata · redisdata · minio · backups</text>
+          </svg>
+          <p class="caption">Quadlet units under systemd, rootless, with read-only root filesystems and explicit volume labels.</p>
+        </div>
+      </div>
+
+      <div class="phase-list" style="margin-top: 26px;">
+        <div class="phase"><span class="n">P0</span><div><h4>Prototype</h4><p>Docs, curriculum, datasets, app, atlas. Local only.</p></div><span class="when">now</span></div>
+        <div class="phase"><span class="n">P1</span><div><h4>Private beta</h4><p>Google OIDC, Postgres, server grading, analytics, Podman.</p></div><span class="when">next</span></div>
+        <div class="phase"><span class="n">P2</span><div><h4>Public beta</h4><p>Billing, portfolio sharing, accessibility audit, 100+ problems.</p></div><span class="when">later</span></div>
+        <div class="phase"><span class="n">P3</span><div><h4>Growth</h4><p>Teams, interview mode, custom briefs, partner content.</p></div><span class="when">after</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="design">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">09</span>
+        <div>
+          <h2 class="section__title">Signal &amp; Ink</h2>
+          <p class="section__lede">
+            An editorial data journal, not a dashboard. Warm paper, near-black ink, one vermilion
+            signal, a dark code plate, and typography that carries the hierarchy.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="kicker">Palette</div>
+          <div class="swatches">
+            <div class="swatch"><div class="swatch__color" style="background:#f3efe6"></div><div class="swatch__label">paper<br/>#F3EFE6</div></div>
+            <div class="swatch"><div class="swatch__color" style="background:#141311"></div><div class="swatch__label">ink<br/>#141311</div></div>
+            <div class="swatch"><div class="swatch__color" style="background:#c13d25"></div><div class="swatch__label">vermilion<br/>#C13D25</div></div>
+            <div class="swatch"><div class="swatch__color" style="background:#1e3b32"></div><div class="swatch__label">forest<br/>#1E3B32</div></div>
+            <div class="swatch"><div class="swatch__color" style="background:#b07a23"></div><div class="swatch__label">ochre<br/>#B07A23</div></div>
+            <div class="swatch"><div class="swatch__color" style="background:#171614"></div><div class="swatch__label">code<br/>#171614</div></div>
+          </div>
+        </div>
+        <div class="type-specimen">
+          <div class="kicker">Typography</div>
+          <div class="display">A metric is a definition.</div>
+          <div class="body">Fraunces for hierarchy. Instrument Sans for reading and UI. IBM Plex Mono for code, data, and the quiet machinery of the page.</div>
+          <div class="mono">active_accounts · 262 · 0.355 · 2025-03-31</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 30px;">
+        <div>
+          <div class="kicker">Components</div>
+          <div class="component-row">
+            <span class="btn btn-ink">Run query</span>
+            <span class="btn btn-vermilion">Save the readout</span>
+            <span class="btn btn-ghost">Open the path</span>
+            <span class="mono" style="font-size: 9px; border:1px solid var(--rule); padding:4px 7px;">DUAL PROOF</span>
+          </div>
+          <div class="code-sample"><span class="c">-- define the population first</span><br/><span class="k">SELECT</span> a.plan, <span class="k">COUNT</span>(<span class="k">DISTINCT</span> a.account_id) <span class="k">AS</span> active_accounts<br/><span class="k">FROM</span> accounts a<br/><span class="k">JOIN</span> subscriptions s <span class="k">ON</span> s.account_id = a.account_id<br/><span class="k">WHERE</span> s.started_at &lt;= <span class="s">DATE '2025-03-31'</span><br/><span class="k">GROUP BY</span> a.plan;</div>
+          <table class="mini-result">
+            <thead><tr><th>plan</th><th>active_accounts</th></tr></thead>
+            <tbody><tr><td>Starter</td><td>99</td></tr><tr><td>Growth</td><td>84</td></tr><tr><td>Enterprise</td><td>40</td></tr><tr><td>Scale</td><td>39</td></tr></tbody>
+          </table>
+        </div>
+        <div>
+          <div class="kicker">Motion</div>
+          <div class="note" style="margin-top: 10px;">
+            <strong>Editorial, not bouncy.</strong>
+            <p>Page enter 220ms. Rule draw 320ms. Chart draw 480ms. Nothing loops. Reduced motion removes transforms.</p>
+          </div>
+          <div class="kicker" style="margin-top: 22px;">Responsive</div>
+          <p style="margin-top: 8px; color: var(--ink-mute); font-size: 12px; line-height: 1.6;">
+            Desktop uses asymmetric editorial grids. Tablet reorganizes the workroom. Mobile uses a
+            document flow: brief, editor, result, readout — never a squeezed 60/40 split.
+          </p>
+          <div class="kicker" style="margin-top: 22px;">Review gate</div>
+          <p style="margin-top: 8px; color: var(--ink-mute); font-size: 12px; line-height: 1.6;">
+            Would a Principal Product Designer ship it? Does it look like Query &amp; Frame from a
+            cropped screenshot? Is anything decorative competing with the work?
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="decisions">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="section__num">10</span>
+        <div>
+          <h2 class="section__title">Open decisions</h2>
+          <p class="section__lede">
+            The architecture is opinionated but not finished. These are the questions the next round
+            must answer.
+          </p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="note"><strong>Server-side grading</strong><p>Every attempt or only paid/high-stakes work? Start with SQL, add Python when the sandbox is proven.</p></div>
+        <div class="note"><strong>Self-host Pyodide</strong><p>Remove the CDN dependency for offline and enterprise deployments, or keep the cacheable CDN path.</p></div>
+        <div class="note"><strong>Readout AI</strong><p>Is optional AI feedback worth the cost and complexity, or does the rubric plus human review suffice?</p></div>
+        <div class="note"><strong>Content scale</strong><p>Hand-authored depth or a parameterized problem generator? The latter needs automated solution validation.</p></div>
+        <div class="note"><strong>Free boundary</strong><p>Module 2 or 12 problems? The free tier must end at a natural learning milestone, not an arbitrary wall.</p></div>
+        <div class="note"><strong>Mobile depth</strong><p>Is the phone for reading and short drills, or should the full workroom be a first-class mobile experience?</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <span class="kicker">Query &amp; Frame</span>
+        <p style="margin-top: 10px; max-width: 34ch;">A practice studio for the work behind the dashboard. This atlas is the internal map of the product, system, and design.</p>
+        <p class="footer__copy">© 2026 Query &amp; Frame · Atlas v0.1</p>
+      </div>
+      <div>
+        <span class="kicker">Documents</span>
+        <div class="footer__links">
+          <a href="prd.md">Product requirements</a>
+          <a href="design.md">Design direction</a>
+          <a href="technical_design.md">Technical design</a>
+          <a href="data_schema.md">Data schema</a>
+          <a href="curriculum.md">Curriculum</a>
+          <a href="test.md">Test strategy</a>
+        </div>
+      </div>
+      <div>
+        <span class="kicker">Operations</span>
+        <div class="footer__links">
+          <a href="security.md">Security</a>
+          <a href="deployment.md">Deployment</a>
+          <a href="SEO.md">SEO</a>
+          <a href="analytics.md">Analytics</a>
+          <a href="product_backlogs.md">Backlog</a>
+          <a href="decisions.md">Decision log</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const navLinks = [...document.querySelectorAll('.atlas-nav a')];
+  const sections = [...document.querySelectorAll('section[id]')];
+
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.getAttribute('href') === `#${entry.target.id}`);
+      });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  sections.forEach((section) => navObserver.observe(section));
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.06 });
+  document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+
+  const toggleButtons = [...document.querySelectorAll('[data-view]')];
+  const diagrams = {
+    prototype: document.getElementById('diagram-prototype'),
+    production: document.getElementById('diagram-production'),
+  };
+  toggleButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const view = button.dataset.view;
+      toggleButtons.forEach((candidate) => candidate.classList.toggle('is-active', candidate === button));
+      Object.entries(diagrams).forEach(([key, element]) => {
+        element.classList.toggle('is-active', key === view);
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+agency,service_type,target_hours
+Public Works,pothole,48
+Public Works,streetlight,72
+Public Works,sidewalk,120
+Water,water_leak,24
+Water,permit,168
+Transportation,traffic_signal,48
+Transportation,sidewalk,120
+Parks,tree,96
+Parks,trash,48
+Sanitation,trash,24
+Sanitation,noise,72
+Housing,permit,168
+Housing,noise,72
+Health,noise,48
+Health,permit,168

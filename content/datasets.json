@@ -1,0 +1,307 @@
+{
+  "saas_growth": {
+    "id": "saas_growth",
+    "title": "SaaS Growth",
+    "description": "B2B SaaS accounts, subscriptions, product events, and support.",
+    "tables": {
+      "accounts": {
+        "rows": 420,
+        "columns": [
+          "account_id",
+          "account_name",
+          "industry",
+          "country",
+          "plan",
+          "seats",
+          "status",
+          "signup_source",
+          "trial_started_at",
+          "converted_at",
+          "created_at",
+          "churned_at",
+          "is_internal"
+        ]
+      },
+      "subscriptions": {
+        "rows": 408,
+        "columns": [
+          "subscription_id",
+          "account_id",
+          "plan",
+          "mrr",
+          "started_at",
+          "ended_at",
+          "status"
+        ]
+      },
+      "events": {
+        "rows": 5101,
+        "columns": [
+          "event_id",
+          "account_id",
+          "event_name",
+          "feature",
+          "occurred_at"
+        ]
+      },
+      "support_tickets": {
+        "rows": 650,
+        "columns": [
+          "ticket_id",
+          "account_id",
+          "opened_at",
+          "resolved_at",
+          "priority",
+          "satisfaction"
+        ]
+      }
+    }
+  },
+  "ecommerce": {
+    "id": "ecommerce",
+    "title": "Commerce Orders",
+    "description": "Direct-to-consumer orders, line items, products, and returns.",
+    "tables": {
+      "customers": {
+        "rows": 1000,
+        "columns": [
+          "customer_id",
+          "signup_date",
+          "country",
+          "acquisition_channel"
+        ]
+      },
+      "orders": {
+        "rows": 3000,
+        "columns": [
+          "order_id",
+          "customer_id",
+          "order_date",
+          "status",
+          "channel",
+          "shipping_country"
+        ]
+      },
+      "order_items": {
+        "rows": 7479,
+        "columns": [
+          "order_item_id",
+          "order_id",
+          "product_id",
+          "quantity",
+          "unit_price",
+          "discount"
+        ]
+      },
+      "products": {
+        "rows": 120,
+        "columns": [
+          "product_id",
+          "product_name",
+          "category",
+          "cost",
+          "list_price"
+        ]
+      },
+      "returns": {
+        "rows": 420,
+        "columns": [
+          "return_id",
+          "order_item_id",
+          "returned_at",
+          "reason"
+        ]
+      }
+    }
+  },
+  "payments_risk": {
+    "id": "payments_risk",
+    "title": "Payments Risk",
+    "description": "Customers, merchants, transactions, and chargebacks.",
+    "tables": {
+      "customers": {
+        "rows": 1500,
+        "columns": [
+          "customer_id",
+          "signup_date",
+          "country",
+          "segment",
+          "risk_tier"
+        ]
+      },
+      "merchants": {
+        "rows": 150,
+        "columns": [
+          "merchant_id",
+          "merchant_name",
+          "category",
+          "country",
+          "onboarded_at"
+        ]
+      },
+      "transactions": {
+        "rows": 8000,
+        "columns": [
+          "transaction_id",
+          "customer_id",
+          "merchant_id",
+          "amount",
+          "currency",
+          "status",
+          "payment_method",
+          "created_at"
+        ]
+      },
+      "chargebacks": {
+        "rows": 180,
+        "columns": [
+          "chargeback_id",
+          "transaction_id",
+          "reason",
+          "opened_at",
+          "status",
+          "amount"
+        ]
+      }
+    }
+  },
+  "city_services": {
+    "id": "city_services",
+    "title": "City Services",
+    "description": "311 requests, neighborhoods, SLA targets, and agency budgets.",
+    "tables": {
+      "neighborhoods": {
+        "rows": 12,
+        "columns": [
+          "neighborhood_id",
+          "name",
+          "population",
+          "district"
+        ]
+      },
+      "sla_targets": {
+        "rows": 15,
+        "columns": [
+          "agency",
+          "service_type",
+          "target_hours"
+        ]
+      },
+      "requests": {
+        "rows": 2000,
+        "columns": [
+          "request_id",
+          "created_at",
+          "closed_at",
+          "agency",
+          "service_type",
+          "neighborhood_id",
+          "status",
+          "priority",
+          "channel",
+          "requester_id"
+        ]
+      },
+      "budgets": {
+        "rows": 14,
+        "columns": [
+          "agency",
+          "fiscal_year",
+          "budget_usd"
+        ]
+      }
+    }
+  },
+  "campaign_performance": {
+    "id": "campaign_performance",
+    "title": "Campaign Performance",
+    "description": "Marketing campaigns, daily spend, and conversions.",
+    "tables": {
+      "campaigns": {
+        "rows": 40,
+        "columns": [
+          "campaign_id",
+          "campaign_name",
+          "channel",
+          "start_date",
+          "end_date",
+          "budget",
+          "objective"
+        ]
+      },
+      "daily_spend": {
+        "rows": 4324,
+        "columns": [
+          "spend_id",
+          "campaign_id",
+          "date",
+          "spend",
+          "impressions",
+          "clicks"
+        ]
+      },
+      "conversions": {
+        "rows": 2269,
+        "columns": [
+          "conversion_id",
+          "campaign_id",
+          "date",
+          "conversions",
+          "revenue",
+          "new_customers"
+        ]
+      }
+    }
+  },
+  "care_operations": {
+    "id": "care_operations",
+    "title": "Care Operations",
+    "description": "Synthetic encounters, departments, patients, and staffing.",
+    "tables": {
+      "patients": {
+        "rows": 850,
+        "columns": [
+          "patient_id",
+          "age_band",
+          "sex",
+          "region",
+          "insurance"
+        ]
+      },
+      "departments": {
+        "rows": 6,
+        "columns": [
+          "department_id",
+          "name",
+          "floor",
+          "beds"
+        ]
+      },
+      "encounters": {
+        "rows": 3600,
+        "columns": [
+          "encounter_id",
+          "patient_id",
+          "department_id",
+          "arrived_at",
+          "triaged_at",
+          "seen_at",
+          "discharged_at",
+          "acuity",
+          "status",
+          "readmitted_30d"
+        ]
+      },
+      "staffing": {
+        "rows": 552,
+        "columns": [
+          "staffing_id",
+          "department_id",
+          "shift_date",
+          "nurses",
+          "physicians"
+        ]
+      }
+    }
+  }
+}

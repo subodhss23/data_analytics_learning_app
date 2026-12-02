@@ -1,0 +1,7 @@
+department_id,name,floor,beds
+D01,Emergency,1,28
+D02,Cardiology,3,18
+D03,Orthopedics,4,22
+D04,Pediatrics,2,20
+D05,Oncology,5,16
+D06,Neurology,6,14

@@ -1,0 +1,13 @@
+neighborhood_id,name,population,district
+N0001,Alder Heights,82000,North
+N0002,Birchwood,54000,North
+N0003,Cedar Park,39000,North
+N0004,Downtown,121000,Central
+N0005,Elm Crossing,67000,Central
+N0006,Foundry District,45000,Central
+N0007,Grove Hill,73000,South
+N0008,Harbor Point,58000,South
+N0009,Iris Valley,31000,South
+N0010,Juniper Flats,92000,West
+N0011,Kestrel Creek,48000,West
+N0012,Linden Square,63000,West
