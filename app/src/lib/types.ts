@@ -134,6 +134,16 @@ export interface GradeReport {
   rowCount: number;
 }
 
+export interface ResultSnapshot {
+  columns: string[];
+  rows: Record<string, unknown>[];
+  rowCount: number;
+  durationMs: number;
+  capturedAt: string;
+  truncated: boolean;
+  checks: CheckResult[];
+}
+
 export interface ProblemRouteState {
   status: 'not_started' | 'in_progress' | 'solved' | 'solved_with_support';
   attempts: number;
@@ -142,6 +152,7 @@ export interface ProblemRouteState {
   readout: string;
   readoutRubric: boolean[];
   chart: ChartSpec | null;
+  lastResult: ResultSnapshot | null;
   solutionViewed: boolean;
   completedAt: string | null;
 }

@@ -38,6 +38,35 @@ export function Readout({
 
   const checks = useMemo(() => evaluate(text), [text]);
   const checkList = [checks.answer, checks.evidence, checks.action, checks.caveat];
+  const score = checkList.filter(Boolean).length;
+  const hasText = text.trim().length > 0;
+  const verdict = !hasText
+    ? 'Write the finding first. The review will point to the missing piece.'
+    : score === 4
+      ? 'Portfolio-ready. The answer, evidence, next step, and caveat are all present.'
+      : score === 3
+        ? 'Close. One missing piece is keeping this from a complete argument.'
+        : score === 2
+          ? 'The raw material is here, but two pieces are still missing.'
+          : 'Start with a direct answer, then add the evidence and the next step.';
+  const missing = [
+    {
+      active: !checks.answer,
+      message: 'Lead with the answer, not the method. Name the metric and the segment.',
+    },
+    {
+      active: !checks.evidence,
+      message: 'Add at least one number from the result.',
+    },
+    {
+      active: !checks.action,
+      message: 'Say what you would do next or what you would test.',
+    },
+    {
+      active: !checks.caveat,
+      message: 'Name one limit, assumption, or alternative explanation.',
+    },
+  ];
   const ready = text.trim().length >= 80;
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
@@ -87,23 +116,41 @@ export function Readout({
       </div>
 
       <div className="readout__rubric">
-        <span className="kicker">Self-check</span>
+        <div className="readout__review-head">
+          <span className="kicker">Readout review</span>
+          <span className={`readout__score ${score === 4 ? 'is-full' : ''}`}>
+            {hasText ? `${score} / 4` : '—'}
+          </span>
+        </div>
+        <p className="readout__verdict" aria-live="polite">{verdict}</p>
         <ul>
           <li className={checks.answer ? 'is-pass' : ''}>
             <span>{checks.answer ? <Check size={14} /> : <span className="dot" />}</span>
-            Answers the question directly
+            <span className="readout__criterion">
+              Answers the question directly
+              {missing[0].active && hasText && <small>{missing[0].message}</small>}
+            </span>
           </li>
           <li className={checks.evidence ? 'is-pass' : ''}>
             <span>{checks.evidence ? <Check size={14} /> : <span className="dot" />}</span>
-            Cites at least one number
+            <span className="readout__criterion">
+              Cites at least one number
+              {missing[1].active && hasText && <small>{missing[1].message}</small>}
+            </span>
           </li>
           <li className={checks.action ? 'is-pass' : ''}>
             <span>{checks.action ? <Check size={14} /> : <span className="dot" />}</span>
-            Names a next step
+            <span className="readout__criterion">
+              Names a next step
+              {missing[2].active && hasText && <small>{missing[2].message}</small>}
+            </span>
           </li>
           <li className={checks.caveat ? 'is-pass' : ''}>
             <span>{checks.caveat ? <Check size={14} /> : <span className="dot" />}</span>
-            Names a caveat or limit
+            <span className="readout__criterion">
+              Names a caveat or limit
+              {missing[3].active && hasText && <small>{missing[3].message}</small>}
+            </span>
           </li>
         </ul>
       </div>

@@ -290,6 +290,8 @@ A **Next up** banner sits above the list with the next brief, module, time, and 
 - Tabs are numbered or labeled in mono, not pill buttons.
 - On tablet, the brief becomes a collapsible drawer; on mobile, the workroom becomes document flow, not tabs.
 - The run button is the only vermilion-filled control on the screen.
+- A passing run saves a bounded result snapshot. Returning to the frame shows a **Saved result** notice, the result table, and the chart; **Re-run to refresh** is secondary.
+- The readout review is a 0–4 completeness score with one specific missing-piece line per criterion — not a grade of analytical quality.
 
 ### 5.6 Lesson
 
@@ -297,7 +299,7 @@ A reading page with a 68ch measure, a wide margin for code and notes, and a stic
 
 ### 5.7 Progress
 
-A ledger, not a dashboard. Skills listed as rows; evidence as small stacked marks; route proof as `SQL`, `PD`, `DUAL`. A portfolio strip at the bottom with artifact cards that look like covers, not social posts. Dual-proof artifacts invite the comparison view from the source problem.
+A ledger, not a dashboard. Skills listed as rows; evidence as small stacked marks; route proof as `SQL`, `PD`, `DUAL`. A portfolio strip at the bottom with artifact cards that look like covers, not social posts. Dual-proof artifacts invite the comparison view from the source problem. Each artifact card also exposes a download icon for a self-contained HTML portfolio piece.
 
 ### 5.8 Dual proof
 

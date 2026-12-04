@@ -322,11 +322,22 @@ If the code errors:
 
 ### `GET /v1/attempts/:id`
 
-Returns attempt metadata and checks. Does not return hidden expected values.
+Returns attempt metadata, checks, and a bounded `resultPreview` (first 80 rows) for the learner's own verified attempt. Does not return hidden expected values.
 
 ### `GET /v1/attempts?problemId=...&route=...`
 
 Cursor-paginated attempt history for the current user.
+
+### Portfolio artifacts
+
+Artifacts are rendered client-side from the learner's own attempt data:
+
+- code and readout from the attempt;
+- `resultPreview` for the table and chart;
+- problem metadata and skills;
+- verification state.
+
+No server-side HTML artifact endpoint exists in v1. A future PDF renderer can reuse the same data without changing the attempt contract.
 
 ### `GET /v1/problems/:slug/dual-proof`
 

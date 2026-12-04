@@ -7,8 +7,9 @@ import {
   type SkillCategory,
 } from '../lib/content';
 import { useProgress } from '../lib/progress';
+import type { Problem, ProblemRouteState, Route } from '../lib/types';
 import { formatMinutes, truncate } from '../lib/format';
-import { ArrowRight, Award, Check, Clock, Spark } from '../components/Icons';
+import { ArrowRight, Award, Check, Clock, Download, Spark } from '../components/Icons';
 import { Stamp } from '../components/ProgressMeasure';
 
 const CATEGORY_LABEL: Record<SkillCategory, string> = {
@@ -32,6 +33,14 @@ const CATEGORY_ORDER: SkillCategory[] = [
 export function Evidence() {
   const { progress, route, solvedCount, dualProofCount, lessonCount, isDualProof } = useProgress();
   const solved = solvedCount(route);
+  const exportArtifact = async (
+    problem: Problem,
+    artifactRoute: Route,
+    state: ProblemRouteState,
+  ) => {
+    const { downloadArtifact } = await import('../lib/artifact');
+    downloadArtifact(problem, artifactRoute, state);
+  };
   const readouts = Object.entries(progress.problems).filter(([, state]) =>
     Boolean(state[route]?.readout),
   );
@@ -134,17 +143,32 @@ export function Evidence() {
                   const problem = getProblemById(problemId);
                   if (!problem) return null;
                   return (
-                    <Link key={problemId} to={`/problem/${problem.slug}`} className="artifact-mini">
-                      <div className="artifact-mini__head">
-                        <span className="mono">{formatProblemNumber(problem)}</span>
-                        <span className={`proof ${isDualProof(problemId) ? 'proof--dual' : ''}`}>
-                          {isDualProof(problemId) ? 'DUAL' : route === 'sql' ? 'SQL' : 'PD'}
-                        </span>
+                    <div key={problemId} className="artifact-mini">
+                      <Link to={`/problem/${problem.slug}`} className="artifact-mini__main">
+                        <div className="artifact-mini__head">
+                          <span className="mono">{formatProblemNumber(problem)}</span>
+                          <span className={`proof ${isDualProof(problemId) ? 'proof--dual' : ''}`}>
+                            {isDualProof(problemId) ? 'DUAL' : route === 'sql' ? 'SQL' : 'PD'}
+                          </span>
+                        </div>
+                        <strong>{problem.title}</strong>
+                        <p>{truncate(state[route]?.readout ?? '', 110)}</p>
+                      </Link>
+                      <div className="artifact-mini__actions">
+                        <Link to={`/problem/${problem.slug}`} className="text-btn">
+                          Open artifact <ArrowRight size={13} />
+                        </Link>
+                        <button
+                          type="button"
+                          className="artifact-mini__download"
+                          onClick={() => void exportArtifact(problem, route, state[route])}
+                          aria-label={`Download ${problem.title} artifact`}
+                          title="Download artifact"
+                        >
+                          <Download size={13} />
+                        </button>
                       </div>
-                      <strong>{problem.title}</strong>
-                      <p>{truncate(state[route]?.readout ?? '', 110)}</p>
-                      <span className="text-btn">Open artifact <ArrowRight size={13} /></span>
-                    </Link>
+                    </div>
                   );
                 })}
               </div>

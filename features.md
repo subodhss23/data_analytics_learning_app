@@ -51,8 +51,8 @@ Legend: **P** = prototype complete, **B** = beta / next, **L** = later.
 | F-27 | Deterministic check | P | Columns, row count, values, order | Partial feedback; no expected values leaked |
 | F-28 | Three-level hints | P | Nudge, strategy, reveal | Sequential; usage tracked |
 | F-29 | Model solution | P | SQL and pandas model, explanation | Unlocks after failed check or 3 hints |
-| F-30 | Analysis readout | P | Prompt, rubric, heuristic self-check, save | 80+ chars; saved with route |
-| F-31 | Route-aware persistence | P | Code, hints, readout, chart, and support state per route | Reload restores saved state; a solved frame offers a replay prompt for the result |
+| F-30 | Analysis readout | P | Prompt, rubric, four-part review, save | 80+ chars; 0–4 review with missing-piece feedback; saved with route |
+| F-31 | Route-aware persistence | P | Code, hints, readout, chart, support state, and last verified result per route | Reload restores saved state, including result and chart; legacy frames without a snapshot offer replay |
 | F-32 | Mobile workroom | P | Full brief, editor, result; mobile Run | No horizontal page overflow |
 | F-33 | Server-authoritative grading | B | Do not trust client result for paid proof | Sandboxed execution; result hash |
 | F-34 | AI hint coach | B | Context-aware Socratic hint | Never reveals solution; rate limited |
@@ -67,6 +67,9 @@ Legend: **P** = prototype complete, **B** = beta / next, **L** = later.
 | F-38 | Progress page | P | Skill map with proofs and routes | Each skill links to source problems |
 | F-39 | Portfolio artifacts | P | Readout cards from completed briefs | Open artifact returns to problem |
 | F-40 | Export result CSV | P | Download result table | CSV has headers and exact values |
+| F-77 | Verified result snapshots | P | Last successful result + checks per route | Reopens solved frame with result and chart; 80-row cap explained |
+| F-78 | Readout review | P | 0–4 review of answer, evidence, next step, caveat | Specific missing-piece guidance; live region |
+| F-79 | Portfolio artifact export | P | Self-contained HTML with brief, code, result, chart, readout | Downloads from workroom and Progress; no external assets |
 | F-41 | Export progress JSON | P | Download local progress | Valid JSON; import later |
 | F-42 | Streak repair | B | Repair a missed day with a short drill | No punitive loss loop |
 | F-43 | Public portfolio share card | B | Share a single artifact | Visibility controls; no PII |

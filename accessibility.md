@@ -51,6 +51,9 @@
 - Workroom tabs use `role="tablist"` / `role="tab"`.
 - The check panel is a polite live region; pass/fail is announced in text.
 - The step rail exposes the current step as text, not color alone.
+- The readout review announces its verdict and score changes politely; missing-piece guidance is text.
+- The Saved result notice names the capture time and truncation in text.
+- Every artifact download control has an accessible name, including per-artifact buttons on Progress.
 - Dual proof panes have accessible names (`SQL route`, `pandas route`); the proof strip states both routes are verified.
 - The theme toggle’s accessible label names the mode it will switch to.
 - The editor has a visible label and an accessible name.
@@ -147,6 +150,7 @@ Rules:
 - Reduced motion: no transforms.
 - Mobile screen reader: landing, problem, and dual proof.
 - Dual proof: keyboard open/close, pane order, locked state.
+- Artifact export: keyboard trigger, downloaded HTML heading order and table headers.
 - Theme: toggle in masthead, mobile menu, and Settings; no wrong-theme flash.
 - High contrast / forced colors: check editor and buttons.
 

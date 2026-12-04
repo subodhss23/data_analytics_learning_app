@@ -275,12 +275,14 @@ Three levels: nudge, strategy, reveal. Each is unlocked sequentially.
 
 ### 4.13 Readout
 
-A short memo composer with prompt, rubric, self-check, and save.
+A short memo composer with prompt, rubric, review, and save.
 
 **Rules**
 
 - Minimum 80 characters to save.
-- Show heuristic checks: answers, evidence, action, caveat.
+- Show a 0–4 review: answer, evidence, action, caveat.
+- Missing criteria get a specific next move, not just a red dot.
+- Announce score/verdict changes politely.
 - Do not publicly share by default.
 - Model structure, not model prose.
 
@@ -317,9 +319,11 @@ Brief confirmation at bottom left, auto-dismiss 3.8s, dismissible, `aria-live="p
 
 **Step rail** — three equal segments above the workroom: Read the brief, Run and check, Write the readout. Completed steps use a forest circle; the active step uses vermilion; step 3 is disabled until the result passes. Scrolls horizontally on mobile.
 
-**Completion bar** — appears only after a passing result plus a saved readout. Offers **Next brief** and **Back to the path**.
+**Completion bar** — appears only after a passing result plus a saved readout. Offers **Next brief**, **Download artifact**, and **Back to the path**.
 
-**Replay result** — on a solved frame with no in-memory result, replace the empty table with an explicit explanation and a **Run saved code** action. Never show an empty result beside a solved check.
+**Saved result** — a compact notice above the result, with capture time, true row count, and truncation. **Re-run to refresh** replaces it. Legacy solved frames without a snapshot use the replay state.
+
+**Portfolio artifact** — a self-contained HTML download. Workroom trigger sits in the completion bar; Progress exposes a per-card download icon with an accessible name.
 
 ### 4.18 Dual proof
 

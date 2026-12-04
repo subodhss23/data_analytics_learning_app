@@ -70,7 +70,8 @@ The browser is never trusted for:
 
 ### Prototype
 
-- Local profile in `localStorage`.
+- Local profile, theme, progress, and bounded result snapshots in `localStorage`.
+- Downloaded HTML artifacts contain learner code and readouts; treat them as user-controlled files, not trusted uploads.
 - No real authentication.
 - No sensitive data.
 - The prototype explicitly states that it is not a secure multi-tenant service.
@@ -96,6 +97,7 @@ The browser is never trusted for:
 - Public portfolio pages use a dedicated read-only view with visibility checks.
 - `GET /v1/problems/:slug/dual-proof` returns only the authenticated learner's own attempts for that problem. It must verify ownership of both route attempts, not just the problem ID.
 - Dual proof never returns hidden expected values or model solutions; it returns the learner's saved code, readout, and verification state.
+- Portfolio artifacts are generated from the learner's own bounded result and code. All learner text is HTML-escaped; the artifact has no external assets and no hidden expected values.
 
 ---
 

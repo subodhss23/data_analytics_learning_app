@@ -19,6 +19,9 @@ Priorities: **P0** = required for the next release gate, **P1** = important, **P
 - Ship clear-path navigation: Continue, Next up, Start here, and the workroom step rail. **Done.**
 - Ship light and dark themes with a persisted preference. **Done.**
 - Ship Dual Proof comparison after both routes are solved. **Done.**
+- Preserve verified results across reloads. **Done.**
+- Add specific readout review feedback. **Done.**
+- Add self-contained portfolio artifact export. **Done.**
 - Run usability tests with five target learners. **Open.**
 
 ### Next — private beta (v0.2)
@@ -106,6 +109,7 @@ Priorities: **P0** = required for the next release gate, **P1** = important, **P
 | QF-413 | Workroom step rail | P0 | S | Brief → Run and check → Readout; step 3 unlocks after pass |
 | QF-414 | Completion next action | P0 | S | Next brief or path after readout save |
 | QF-415 | Completed-frame replay | P0 | S | Explain empty result; re-run saved code |
+| QF-416 | Verified result snapshots | P0 | M | 80-row cap; restore result and chart; failed runs do not erase |
 
 ### E5 — Grading and feedback
 
@@ -119,6 +123,7 @@ Priorities: **P0** = required for the next release gate, **P1** = important, **P
 | QF-506 | Readout rubric | P0 | M | Heuristic checks + self-assessment |
 | QF-507 | AI hint coach | P1 | L | Socratic; no answer; rate limit |
 | QF-508 | AI readout feedback | P2 | M | Rubric-aligned; optional |
+| QF-511 | Specific readout review | P0 | S | 0–4 score; missing-piece guidance; four booleans stored |
 | QF-509 | Anti-cheat / hidden fixtures | P1 | L | Randomized variants; server checks |
 
 ### E6 — Progress and evidence
@@ -145,6 +150,7 @@ Priorities: **P0** = required for the next release gate, **P1** = important, **P
 | QF-703 | Project notes persistence | P0 | S | Saved locally |
 | QF-704 | Portfolio artifact renderer | P1 | L | Chart, readout, method |
 | QF-705 | Export to PDF / image | P1 | M | Clean typographic output |
+| QF-707 | Portfolio artifact export | P0 | M | Self-contained HTML with brief, code, result, chart, readout |
 | QF-706 | Project review workflow | P2 | L | Human review; score |
 
 ### E8 — Billing and entitlements
@@ -214,6 +220,9 @@ Priorities: **P0** = required for the next release gate, **P1** = important, **P
 - Continue/Next up/step rail are consistent on every route.
 - Light and dark themes pass contrast and keyboard checks.
 - Dual proof works after both routes are solved, including the locked state.
+- Saved results restore after reload; failed attempts do not erase them.
+- Readout review gives specific missing-piece feedback.
+- Artifact downloads open standalone in a browser.
 - Five usability tests completed; activation blockers fixed.
 - Docs and overview.html complete.
 

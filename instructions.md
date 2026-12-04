@@ -25,7 +25,7 @@ Read in this order:
 Prerequisites:
 
 - Node.js 20+ (24+ recommended)
-- pnpm 9+
+- npm 10+ (bundled with Node)
 - Python 3.12+ (for content build)
 - DuckDB Python package (`pip install duckdb`) for content validation
 - A modern browser
@@ -33,9 +33,9 @@ Prerequisites:
 Install:
 
 ```bash
-cd "app"
-pnpm install
-pnpm dev
+cd app
+npm install
+npm run dev
 ```
 
 Open `http://127.0.0.1:5173`.
@@ -43,9 +43,9 @@ Open `http://127.0.0.1:5173`.
 Build:
 
 ```bash
-pnpm typecheck
-pnpm build
-pnpm preview
+npm run typecheck
+npm run build
+npm run preview
 ```
 
 Content:
@@ -95,6 +95,9 @@ overview.html        visual architecture atlas
 - Do not fetch data in presentational components.
 - Use the existing `useProgress` context for learner state.
 - Dual proof is derived from both route states; do not add a separate dual-proof flag or storage key.
+- Result snapshots live on the route state, capped at 80 rows; do not store the full result.
+- Artifact HTML is generated on demand by `lib/artifact.ts`; do not persist generated HTML.
+- Readout review copy is derived from the four booleans; do not store prose.
 - The global Continue action is hidden inside the workroom and lesson; the local step rail owns the next action there.
 
 ### React
@@ -173,14 +176,17 @@ overview.html        visual architecture atlas
 
 ## 9. Git and PR checklist
 
-- [ ] `pnpm typecheck` passes.
-- [ ] `pnpm build` passes.
+- [ ] `npm run typecheck` passes.
+- [ ] `npm run build` passes.
 - [ ] Content build passes.
 - [ ] Core flow tested manually or with Playwright.
 - [ ] No console errors.
 - [ ] No new raw hex or generic card patterns.
 - [ ] Both light and dark themes checked.
 - [ ] Dual proof checked from both routes and the locked state.
+- [ ] Saved result restores after reload; failed attempts do not erase it.
+- [ ] Readout review gives specific missing-piece feedback.
+- [ ] Artifact download opens standalone with chart and readout.
 - [ ] Mobile checked at 390px.
 - [ ] Keyboard path checked.
 - [ ] Docs updated.
@@ -236,7 +242,7 @@ If any answer is no, iterate.
 
 | Problem | Fix |
 |---|---|
-| `pnpm: command not found` | Use the bundled pnpm or install pnpm globally |
+| `npm: command not found` | Install Node.js 20+ and use the npm bundled with it |
 | DuckDB bundle 404 | Check `public/duckdb/` files |
 | Pyodide fails to load | Check network/CDN; retry; SQL fallback |
 | Content build fails on parity | Compare SQL and pandas outputs; fix logic, not expected |

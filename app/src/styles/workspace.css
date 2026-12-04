@@ -825,3 +825,34 @@
     align-items: flex-start;
   }
 }
+
+.result-snapshot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+
+.result-snapshot p {
+  margin-top: 2px;
+  color: var(--ink-mute);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.result-snapshot .text-btn {
+  flex: 0 0 auto;
+  font-size: 10px;
+}
+
+@media (max-width: 620px) {
+  .result-snapshot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

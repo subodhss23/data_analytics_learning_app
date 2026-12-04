@@ -593,7 +593,7 @@ Allowed values are `"light"` and `"dark"`. The key is intentionally unversioned 
         "hintsUsed": 1,
         "code": "SELECT ...",
         "readout": "The active base is ...",
-        "readoutRubric": [true, true, true],
+        "readoutRubric": [true, true, true, true],
         "chart": { "type": "bar", "x": "plan", "y": "active_accounts" },
         "solutionViewed": false,
         "completedAt": "2026-12-01T20:35:00.000Z"
@@ -617,6 +617,32 @@ Allowed values are `"light"` and `"dark"`. The key is intentionally unversioned 
   ]
 }
 ```
+
+### Verified result snapshot
+
+Each route state can hold a `lastResult`:
+
+```json
+{
+  "columns": ["plan", "active_accounts"],
+  "rows": [{ "plan": "Starter", "active_accounts": 99 }],
+  "rowCount": 4,
+  "durationMs": 25,
+  "capturedAt": "2026-12-01T20:35:00.000Z",
+  "truncated": false,
+  "checks": [
+    { "id": "columns", "label": "Returns the required columns", "passed": true, "message": "All required columns are present.", "required": true }
+  ]
+}
+```
+
+Rules:
+
+- Captured only when a run passes; a later failed run does not erase the last verified snapshot.
+- At most 80 rows are stored. `rowCount` preserves the true size; `truncated` tells the UI to explain the cap.
+- The snapshot powers the result table and chart after reload. It is not a second source of truth; the expected result remains canonical.
+- Readout review booleans are stored in `readoutRubric` (four values). The review copy is derived at render time.
+- Portfolio artifacts are generated on demand; no artifact HTML is stored in localStorage.
 
 ### Dual proof
 

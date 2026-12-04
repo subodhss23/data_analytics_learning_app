@@ -27,9 +27,9 @@
 
 ```bash
 cd "app"
-pnpm typecheck
-pnpm build
-pnpm dev
+npm run typecheck
+npm run build
+npm run dev
 ```
 
 Content build and validation:
@@ -218,14 +218,46 @@ Same as E2E-01 with the pandas route. Verify:
 
 **Pass:** no flash, no missing text, no light-on-light surfaces, `theme-color` updates.
 
-### E2E-14 — Completed-frame replay
+### E2E-14 — Completed-frame replay (legacy fallback)
 
-1. Solve a brief and save the readout.
+1. Use a solved state with no `lastResult` snapshot.
 2. Reload the page.
 3. Confirm the result tab explains that the frame is complete and offers **Run saved code**.
 4. Run it; confirm the result table and chart return.
 
 **Pass:** no empty result table sits next to a solved check.
+
+### E2E-15 — Verified result snapshot
+
+1. Solve a fresh brief.
+2. Confirm localStorage contains `lastResult` with columns, rows, rowCount, capturedAt, and checks.
+3. Reload.
+4. Confirm the result table and chart restore without re-running.
+5. Confirm the Saved result notice names the capture time and any truncation.
+6. Fail a later attempt; confirm the snapshot is not erased.
+
+**Pass:** the snapshot is bounded to 80 rows, the true row count is preserved, and the chart still renders.
+
+### E2E-16 — Readout review
+
+1. Open the readout on a solved brief.
+2. Type a short answer with no number, action, or caveat.
+3. Confirm the score is low and all four missing-piece messages appear.
+4. Add a number, a next step, and a caveat.
+5. Confirm the score reaches 4/4 and the verdict changes.
+
+**Pass:** feedback is specific, not just red/green; the saved readout stores four booleans.
+
+### E2E-17 — Portfolio artifact export
+
+1. Complete a brief and save the readout.
+2. Download the artifact from the Frame complete bar.
+3. Open the HTML file in a browser.
+4. Confirm the brief, code, result table, chart, readout, route, and date are present.
+5. Repeat from a Progress artifact card.
+6. Confirm the file has no external asset dependency.
+
+**Pass:** the chart is embedded SVG; missing snapshots degrade gracefully with a note.
 
 ---
 
@@ -380,9 +412,10 @@ Capture and compare:
 - Desk (with demo progress)
 - Path (module open)
 - Lesson
-- Workroom (SQL pass, pandas pass, failure, hints, solution, readout, replay)
+- Workroom (SQL pass, pandas pass, failure, hints, solution, readout, replay, saved result)
 - Dual proof (wide, locked, light, dark)
 - Theme (landing, workroom, settings)
+- Portfolio artifact (HTML opened in browser)
 - Datasets and detail
 - Projects and detail
 - Evidence
@@ -413,6 +446,9 @@ A release cannot ship if any of these is true:
 - A P0 flow fails on desktop or mobile.
 - Continue/Next up/step rail disagree about the next action.
 - Dual proof or its locked state fails.
+- A saved result snapshot is lost, unbounded, or renders an empty table.
+- Readout review gives no specific missing-piece feedback.
+- Artifact export misses the chart, result, or readout.
 - Either theme has a contrast, overflow, or missing-surface failure.
 - A keyboard-only flow is blocked.
 - A serious/critical accessibility issue is open.
@@ -432,6 +468,6 @@ A release cannot ship if any of these is true:
 - No RUM; performance is lab-only.
 - No load test of a real grading queue.
 - No Safari-specific test pass recorded yet.
-- The last result table/chart is not persisted; a solved frame asks the learner to re-run saved code.
+- Legacy solved frames without a result snapshot still ask the learner to re-run saved code.
 
 These are beta blockers where marked in `product_backlogs.md`.

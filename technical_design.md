@@ -25,7 +25,7 @@
 - Authentication is deferred in the prototype; Google Sign-In is the production direction.
 - The product must work on a laptop and degrade gracefully on mobile.
 - All datasets are synthetic and small (under 5 MB per dataset).
-- The prototype must be runnable locally with `pnpm dev`.
+- The prototype must be runnable locally with `npm run dev`.
 
 ### Non-goals for v0.1
 
@@ -95,7 +95,7 @@ The browser still executes code for instant preview. The server is authoritative
 | Auth | Local demo profile | Google OIDC + secure server session |
 | Payments | None | Stripe (or merchant of record) |
 | AI | None | Provider-agnostic LLM gateway |
-| Deployment | `pnpm dev` | Podman + nginx + Quadlet |
+| Deployment | `npm run dev` | Podman + nginx + Quadlet |
 | Observability | Console | OpenTelemetry, structured logs, Sentry-compatible errors |
 
 ### Why Vite + React instead of Next.js
@@ -152,6 +152,7 @@ app/
     ├── lib/
     │   ├── engine/duckdb.ts
     │   ├── engine/pyodide.ts
+    │   ├── artifact.ts         # self-contained portfolio HTML
     │   ├── chart.ts
     │   ├── content.ts
     │   ├── datasets.ts
@@ -212,6 +213,7 @@ app/
 | Toasts | `ToastProvider` | Ephemeral |
 | Command palette | `Shell` | Ephemeral |
 | Dual proof | Derived from both route states | No extra storage; requires both routes solved |
+| Last verified result | `ProgressProvider` per route | localStorage (max 80 rows + checks) |
 
 Keep server state out of global contexts in production; use TanStack Query with query keys and optimistic updates for progress and submissions.
 
@@ -258,6 +260,32 @@ const dual = sqlSolved && pandasSolved;
 ```
 
 `CompareRoutes` receives both `ProblemRouteState` objects. It renders the learner's saved code and readout, plus a verification state per route. If a route is unsolved, the drawer shows a locked invitation and a switch action instead of the comparison. No model solution is shown.
+
+### Result snapshots
+
+On a passing run, `recordRun` stores `lastResult` on the route state:
+
+- `columns`, first 80 rows, true `rowCount`, `durationMs`, `capturedAt`, `truncated`, and the check list.
+- A failed run does not overwrite the last verified snapshot.
+- On mount or route switch, `ProblemPage` hydrates `result`, a synthetic passing `GradeReport` from the stored checks, and a suggested chart if none was saved.
+- The result tab shows a **Saved result** notice with capture time and truncation; **Re-run to refresh** replaces it.
+- Legacy solved states without a snapshot keep the explicit replay prompt.
+
+### Readout review
+
+`Readout` evaluates four criteria: direct answer, numeric evidence, next step, and caveat. It renders a 0–4 score, a one-line verdict, and specific guidance for each missing criterion. The checks are stored in `readoutRubric`; the prose is derived so it stays current.
+
+### Portfolio artifact
+
+`lib/artifact.ts` builds a self-contained HTML document:
+
+- brief, skills, route, date, and verification state;
+- learner code;
+- result table (first 40 rows) and a pure-SVG chart from the saved snapshot;
+- readout and synthetic-data footer;
+- print CSS, no external assets.
+
+Downloads are available from the Frame complete bar and from each Progress artifact card. The file is named `query-and-frame-<slug>-<route>.html`.
 
 ### Component rules
 
@@ -577,7 +605,7 @@ See `data_schema.md` for DDL and indexes.
 ### Local
 
 ```text
-pnpm dev  →  Vite dev server  →  browser engines
+npm run dev  →  Vite dev server  →  browser engines
 ```
 
 Optional Podman compose for a production-like local stack:

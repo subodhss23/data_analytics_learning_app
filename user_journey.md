@@ -133,17 +133,18 @@ Sentence starters:
 - “The largest shift is …”
 - “I would …”
 
-A subtle rubric shows three checks:
+A four-part review shows a 0–4 score and names the missing piece:
 
-- Answers the question
-- Cites evidence
+- Answers the question directly
+- Cites at least one number
 - Names a next step
+- Names a caveat or limit
 
 On submit: a restrained vermilion stamp — **FRAMED** — rotates into place. No confetti. The copy says:
 
 > “You just did the job. Tomorrow, we’ll make the definition harder.”
 
-After the readout is saved, a **Frame complete** bar offers **Next brief** or **Back to the path**. The learner sees the model readout only after submitting their own.
+After the readout is saved, a **Frame complete** bar offers **Next brief**, **Download artifact**, or **Back to the path**. The learner sees the model readout only after submitting their own.
 
 ---
 
@@ -224,7 +225,9 @@ SaaS growth · 4 lessons · 6 problems · ~2.5 hours
 - Check panel lists passed checks in green-black, with a thin rule.
 - The readout tab gets a small vermilion dot.
 - The chart tab becomes available.
+- The passing result and chart are saved as a snapshot for this route.
 - A quiet success line: “Result matches. Now write the readout.”
+- On return, the result table and chart restore with a **Saved result** notice; re-running refreshes them.
 
 ### 6.4 Incorrect
 
@@ -299,6 +302,7 @@ The project workspace adds a **notebook** panel: a running list of findings the 
 
 ### Progress page
 
+- **Portfolio artifacts:** each card opens the source workroom and has a download action for a self-contained HTML artifact.
 - **Skill map:** 24 skills grouped into six categories (framing, shaping, combining, time, comparison, communication).
 - **Proof:** each skill lists the problems and projects that demonstrate it.
 - **Route proof:** SQL, pandas, and dual.

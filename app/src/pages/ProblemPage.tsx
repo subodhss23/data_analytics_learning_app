@@ -38,6 +38,7 @@ import {
   ArrowRight,
   Check,
   Clock,
+  Download,
   Hint,
   Lock,
   Play,
@@ -89,18 +90,46 @@ export function ProblemPage() {
   const [hintsUsed, setHintsUsed] = useState(0);
   const [solutionViewed, setSolutionViewed] = useState(false);
   const [failedCheck, setFailedCheck] = useState(false);
+  const [restoredSnapshot, setRestoredSnapshot] = useState(false);
   const startedAt = useRef(Date.now());
 
   useEffect(() => {
     if (!problem) return;
     const saved = getProblemState(problem.id, route);
+    const snapshot = saved.lastResult;
     setCode(saved.code || problem.starter[route]);
-    setResult(null);
-    setReport(null);
+    setResult(
+      snapshot
+        ? {
+            columns: snapshot.columns,
+            rows: snapshot.rows,
+            rowCount: snapshot.rowCount,
+            durationMs: snapshot.durationMs,
+          }
+        : null,
+    );
+    setReport(
+      snapshot
+        ? {
+            passed: true,
+            checks: snapshot.checks,
+            normalizedRows: [],
+            rowCount: snapshot.rowCount,
+          }
+        : null,
+    );
+    setRestoredSnapshot(Boolean(snapshot));
     setError(null);
     setStatus('idle');
-    setStatusMessage('');
-    setChartSpec(saved.chart ?? null);
+    setStatusMessage(
+      snapshot
+        ? `Last verified result · ${new Date(snapshot.capturedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+        : '',
+    );
+    setChartSpec(
+      saved.chart ??
+        (snapshot ? suggestChart(snapshot.columns, snapshot.rows) : null),
+    );
     setHintsUsed(saved.hintsUsed ?? 0);
     setSolutionViewed(Boolean(saved.solutionViewed));
     setFailedCheck(false);
@@ -140,12 +169,18 @@ export function ProblemPage() {
   const minutesSpent = () =>
     Math.max(1, Math.min(90, Math.round((Date.now() - startedAt.current) / 60_000)));
 
+  const exportArtifact = async () => {
+    const { downloadArtifact } = await import('../lib/artifact');
+    downloadArtifact(problem, route, { ...state, chart: chartSpec ?? state.chart });
+  };
+
   const run = async () => {
     if (running) return;
     if (!dataset) return;
     setRunning(true);
     setError(null);
     setReport(null);
+    setRestoredSnapshot(false);
     setStatus('booting');
     setStatusMessage(route === 'sql' ? 'Booting the query engine…' : 'Starting Python…');
     try {
@@ -163,7 +198,13 @@ export function ProblemPage() {
       setResult(queryResult);
       const grade = gradeResult(problem.expected, queryResult.rows);
       setReport(grade);
-      setChartSpec((current) => current ?? suggestChart(queryResult.columns, queryResult.rows));
+      if (!chartSpec) {
+        const suggested = suggestChart(queryResult.columns, queryResult.rows);
+        if (suggested) {
+          setChartSpec(suggested);
+          saveChart(problem.id, route, suggested);
+        }
+      }
       setFailedCheck(!grade.passed);
       recordRun(problem.id, route, {
         code,
@@ -171,6 +212,8 @@ export function ProblemPage() {
         hintsUsed,
         solutionViewed,
         minutes: minutesSpent(),
+        result: queryResult,
+        report: grade,
       });
       if (grade.passed) {
         setStatusMessage(
@@ -436,6 +479,28 @@ export function ProblemPage() {
               hintsUsed={hintsUsed}
             />
 
+            {restoredSnapshot && state.lastResult && (
+              <div className="result-snapshot">
+                <div>
+                  <span className="kicker">Saved result</span>
+                  <p>
+                    Last verified {new Date(state.lastResult.capturedAt).toLocaleString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })}
+                    {state.lastResult.truncated
+                      ? ` · showing first ${state.lastResult.rows.length} of ${state.lastResult.rowCount.toLocaleString()} rows`
+                      : ` · ${state.lastResult.rowCount.toLocaleString()} rows`}
+                  </p>
+                </div>
+                <button type="button" className="text-btn" onClick={run} disabled={running}>
+                  Re-run to refresh
+                </button>
+              </div>
+            )}
+
             <div className="output-content">
               {tab === 'result' && result && (
                 <ResultTable columns={result.columns} rows={result.rows} />
@@ -488,6 +553,13 @@ export function ProblemPage() {
                         Open projects <ArrowRight size={16} />
                       </Link>
                     )}
+                    <button
+                      type="button"
+                      className="text-btn"
+                      onClick={() => void exportArtifact()}
+                    >
+                      <Download size={14} /> Download artifact
+                    </button>
                     <Link to="/path" className="text-btn">Back to the path</Link>
                   </div>
                 </div>

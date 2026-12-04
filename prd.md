@@ -193,6 +193,9 @@ Evidence powers the skill map, the portfolio, and the “what I can do” summar
 - Dataset explorer.
 - Two project briefs.
 - Progress page with dual-proof comparison from solved briefs.
+- Verified result snapshots that restore the last result and chart with each route.
+- Readout review with specific missing-piece feedback.
+- Self-contained portfolio artifact export (HTML).
 - Pricing page.
 - Standalone `overview.html` architecture atlas.
 
@@ -299,6 +302,14 @@ Evidence powers the skill map, the portfolio, and the “what I can do” summar
 | FR-39 | A solved frame can be re-run from the result tab. | Completed frame explains why the result is not loaded until the learner re-runs saved code |
 | FR-40 | Dual proof opens after both routes are solved. | Side-by-side code, verification state, and readouts; locked state invites the missing route |
 | FR-41 | Light and dark modes are first-class. | System default; persisted preference; no flash; both modes meet contrast and keyboard requirements |
+
+### 10.8 Work preservation and export
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| FR-42 | The last verified result is saved per route. | Reopening a solved frame restores the result and chart; snapshot notice names the capture time and any truncation |
+| FR-43 | The readout receives a specific review. | Four checks; 0–4 score; missing-piece guidance for answer, evidence, next step, and caveat |
+| FR-44 | A completed frame exports as a portfolio artifact. | Self-contained HTML contains brief, code, result table, chart, readout, and verification state |
 
 ---
 

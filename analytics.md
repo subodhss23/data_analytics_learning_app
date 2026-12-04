@@ -62,6 +62,9 @@ First readout → D1 return → First module complete → Dual proof → Project
 | `workroom_step_clicked` | `problemId`, `step` | Step rail |
 | `next_brief_clicked` | `problemId`, `nextProblemId` | Frame complete bar |
 | `replay_run_clicked` | `problemId`, `route` | Completed-frame replay |
+| `result_restored` | `problemId`, `route`, `rowCount`, `truncated` | Saved snapshot hydrated |
+| `readout_reviewed` | `problemId`, `route`, `score`, `missing` | Review recomputed (debounced) |
+| `artifact_downloaded` | `problemId`, `route`, `source` | Workroom or Progress export |
 | `problem_run` | `problemId`, `route`, `durationMs`, `rowCount`, `status`, `errorKind` | Query/cell executed |
 | `problem_checked` | `problemId`, `route`, `passed`, `failingCheck`, `attemptNumber` | Check completed |
 | `hint_opened` | `problemId`, `route`, `level`, `source` | Hint drawer |

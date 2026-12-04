@@ -2,7 +2,7 @@
 
 **Target:** AlmaLinux 9 / Red Hat Enterprise Linux 9, rootless Podman  
 **Topology:** static web + API + worker + PostgreSQL + Redis + object storage + reverse proxy  
-**Status:** production design; prototype runs with `pnpm dev` only.
+**Status:** production design; prototype runs with `npm run dev` only.
 
 ---
 
@@ -99,11 +99,10 @@ chmod 600 /srv/queryandframe/secrets/*
 ```dockerfile
 FROM node:22-alpine AS build
 WORKDIR /app
-RUN corepack enable
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
-RUN pnpm build
+RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf

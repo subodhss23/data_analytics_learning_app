@@ -267,3 +267,42 @@
 **Trade-off:** Some brand voice moves from the nav into page copy. Accepted for clarity.
 
 **Reopen if:** usability testing shows the labels are still ambiguous or the Continue action skips important context.
+
+---
+
+## ADR-023 — Save the last verified result, not the whole run history
+
+**Status:** Accepted  
+**Context:** Solved workrooms reopened with an empty result table. The learner had to re-run code to see the evidence they had already produced, and the chart disappeared with it.
+
+**Decision:** Persist a bounded snapshot of the last successful result per route: columns, first 80 rows, true row count, duration, capture time, truncation flag, and checks. A failed run never overwrites it. The UI shows a **Saved result** notice and a **Re-run to refresh** action. Legacy frames without a snapshot keep the replay fallback.
+
+**Trade-off:** localStorage grows with solved work. The 80-row cap and one snapshot per route keep it bounded. The expected result stays canonical; the snapshot is a view, not a second grader.
+
+**Reopen if:** storage pressure or stale snapshots cause incorrect evidence.
+
+---
+
+## ADR-024 — Review the readout with specific guidance
+
+**Status:** Accepted  
+**Context:** The readout had four checkmarks but no explanation. A learner could see “2/4” and still not know what to add.
+
+**Decision:** Turn the self-check into a review: 0–4 score, a one-line verdict, and a specific missing-piece message for answer, evidence, next step, and caveat. The checks are stored as four booleans; the prose is derived.
+
+**Trade-off:** Heuristics can be gamed and cannot judge analytical quality. The review is explicitly a completeness check, not an AI grade. Stronger feedback remains a Pro/AI feature.
+
+**Reopen if:** learners optimize for the checklist instead of the argument, or AI feedback becomes reliable enough to replace it.
+
+---
+
+## ADR-025 — Export a self-contained portfolio artifact
+
+**Status:** Accepted  
+**Context:** The product promises proof of work, but the artifact lived only inside the app. A learner could not take it to a portfolio, a manager, or an interview.
+
+**Decision:** Generate a standalone HTML artifact on demand with the brief, learner code, result table, embedded SVG chart, readout, route, date, and verification state. No external assets. Download from the Frame complete bar and from Progress cards.
+
+**Trade-off:** A second rendering path (HTML/SVG) must stay in sync with the app. The artifact is deliberately simpler than the workroom; it is a portfolio piece, not an interactive notebook. PDF is a print action from the browser.
+
+**Reopen if:** learners need editable artifacts, multi-brief portfolios, or server-rendered PDFs.

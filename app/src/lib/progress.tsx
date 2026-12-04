@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { getProblem } from './content';
+import { suggestChart } from './chart';
 import {
   daysBetween,
   emptyProgress,
@@ -24,6 +25,8 @@ import type {
   ChartSpec,
   ProblemProgress,
   ProblemRouteState,
+  QueryResult,
+  GradeReport,
   Profile,
   ProgressState,
   Route,
@@ -36,8 +39,9 @@ function emptyRouteState(code = ''): ProblemRouteState {
     hintsUsed: 0,
     code,
     readout: '',
-    readoutRubric: [false, false, false],
+    readoutRubric: [false, false, false, false],
     chart: null,
+    lastResult: null,
     solutionViewed: false,
     completedAt: null,
   };
@@ -113,6 +117,8 @@ interface RecordRunOptions {
   hintsUsed: number;
   solutionViewed: boolean;
   minutes: number;
+  result?: QueryResult;
+  report?: GradeReport;
 }
 
 interface ProgressContextValue {
@@ -221,6 +227,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             ? 'solved_with_support'
             : 'solved'
           : 'in_progress';
+        const MAX_SNAPSHOT_ROWS = 80;
+        const snapshotRows = options.result?.rows.slice(0, MAX_SNAPSHOT_ROWS) ?? [];
+        const lastResult =
+          options.solved && options.result
+            ? {
+                columns: options.result.columns,
+                rows: snapshotRows,
+                rowCount: options.result.rowCount,
+                durationMs: options.result.durationMs,
+                capturedAt: new Date().toISOString(),
+                truncated: snapshotRows.length < options.result.rowCount,
+                checks: options.report?.checks ?? [],
+              }
+            : state.lastResult;
         const nextState: ProblemRouteState = {
           ...state,
           status,
@@ -228,6 +248,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           hintsUsed: Math.max(state.hintsUsed, options.hintsUsed),
           code: options.code,
           solutionViewed: state.solutionViewed || options.solutionViewed,
+          lastResult,
           completedAt: options.solved
             ? state.completedAt ?? new Date().toISOString()
             : state.completedAt,
@@ -417,6 +438,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       if (!problem) return;
       const state = ensureProblem(base, problem.id, routeKey);
       const completedAt = iso(daysAgo);
+      const snapshotRows = problem.expected.rows
+        .slice(0, 80)
+        .map((row) =>
+          Object.fromEntries(problem.expected.columns.map((column, index) => [column, row[index]])),
+        );
       base.problems[problem.id] = {
         ...state,
         lastRoute: routeKey,
@@ -427,8 +453,24 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           hintsUsed: 0,
           code: problem.solution[routeKey],
           readout,
-          readoutRubric: [true, true, true],
+          readoutRubric: [true, true, true, true],
           solutionViewed: false,
+          chart: suggestChart(problem.expected.columns, snapshotRows),
+          lastResult: {
+            columns: problem.expected.columns,
+            rows: snapshotRows,
+            rowCount: problem.expected.rows.length,
+            durationMs: 0,
+            capturedAt: completedAt,
+            truncated: problem.expected.rows.length > 80,
+            checks: problem.checks.map((check) => ({
+              id: check.id,
+              label: check.label,
+              passed: true,
+              message: 'Verified in the seeded demo.',
+              required: check.required,
+            })),
+          },
           completedAt,
         },
       };
@@ -437,13 +479,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     solve(
       'active-base',
       'sql',
-      'The active base was 262 accounts on March 31, led by Starter at 99 and Growth at 84. The definition uses paid coverage, not current status, and excludes 10 internal sandboxes.',
+      'The active base was 262 accounts on March 31, led by Starter at 99 and Growth at 84. I would confirm the 10 internal sandboxes stayed excluded before sending this to the CFO; the limitation is that paid coverage on March 31, not current status, defines the base.',
       3,
     );
     solve(
       'active-base',
       'pandas',
-      'The pandas route returns the same 262 active accounts. The comparison confirms the definition is doing the work, not the tool.',
+      'The pandas route returns the same 262 active accounts. I would use SQL for the board query and pandas for the follow-up segmentation; the limitation is that both routes rely on the same paid-coverage definition.',
       2,
     );
     solve(

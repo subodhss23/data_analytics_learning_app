@@ -14,6 +14,7 @@
 <p>
   <a href="#the-core-feature-the-workroom">The workroom</a> ·
   <a href="#dual-proof">Dual proof</a> ·
+  <a href="#take-the-work-with-you">Portfolio artifact</a> ·
   <a href="#a-clear-path">The path</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -42,7 +43,8 @@ Every problem is a real business brief. The learner reads it, explores the schem
 What makes it different:
 
 - **The route is a lens, not a cage.** Every brief can be solved with SQL or pandas. Learners switch tools inside the same problem, and the code and progress persist per route.
-- **A correct table is the midpoint.** The check verifies shape, values, and order; the readout is where the analysis becomes an argument.
+- **A correct table is the midpoint.** The check verifies shape, values, and order; the readout is where the analysis becomes an argument. A four-part review names the missing piece instead of giving a vague score.
+- **The work survives the session.** The last verified result and chart are saved with the route. A completed workroom reopens with its evidence, not an empty table.
 - **Hints are a ladder, not a spoiler.** Three levels of support, then a gated model solution after a genuine attempt.
 - **The interface stays quiet.** No confetti, no streak guilt, no dashboard noise. The work is the reward.
 
@@ -63,6 +65,14 @@ The signature moment: solve the same brief with SQL and with pandas, then compar
 <img src="docs/screenshots/dual-proof-light.png" alt="Dual proof drawer comparing SQL and pandas solutions side by side" width="100%" />
 
 *Dual proof: same question, same verified result, two different ways of thinking.*
+
+## Take the work with you
+
+Every completed frame can be downloaded as a self-contained HTML artifact. It includes the question, the learner’s code, the result table, the chart, the readout, and the verification state — ready to print or share, with no app dependency.
+
+<img src="docs/screenshots/artifact-light.png" alt="A downloadable Query & Frame portfolio artifact with a brief, SQL code, result table, chart, and readout" width="100%" />
+
+*The portfolio artifact: a real piece of work, not a certificate.*
 
 ## Your desk
 
@@ -99,9 +109,12 @@ Both modes are first-class. The dark theme is a warm charcoal reading environmen
 | **SQL engine** | DuckDB-WASM, self-hosted and lazy-loaded |
 | **pandas engine** | Pyodide in a web worker, with a pandas test shim |
 | **Grading** | Deterministic columns, row count, values, order, numeric tolerance |
-| **Feedback** | Three-level hint ladder, gated model solutions, readout rubric |
+| **Feedback** | Three-level hint ladder, gated model solutions, four-part readout review |
 | **Outputs** | Chart studio, CSV export, written readout, portfolio artifact |
 | **Dual proof** | Side-by-side SQL and pandas code, readouts, and verification state |
+| **Verified results** | Last result and chart persist with the route, up to 80 rows, with a snapshot notice |
+| **Readout review** | Four-part review: answer, evidence, next step, caveat |
+| **Portfolio export** | Self-contained HTML artifact with brief, code, result, chart, and readout |
 | **Themes** | Light and dark, persisted, system-aware, no flash |
 | **Persistence** | Versioned `localStorage` for profile, code, hints, charts, readouts, and progress |
 | **Deployment target** | Podman + Quadlet on Red Hat/AlmaLinux, with FastAPI, PostgreSQL 16, Redis 7 |
@@ -109,9 +122,9 @@ Both modes are first-class. The dark theme is a warm charcoal reading environmen
 ## Quick start
 
 ```bash
-cd "learn data analysis/app"
-pnpm install
-pnpm dev
+cd data_analytics_learning_app/app
+npm install
+npm run dev
 ```
 
 Open the URL printed by Vite. The first visit asks for a route, then drops the learner straight into the first brief.
@@ -119,14 +132,14 @@ Open the URL printed by Vite. The first visit asks for a route, then drops the l
 Production build:
 
 ```bash
-pnpm build
-pnpm preview
+npm run build
+npm run preview
 ```
 
 Content and dataset validation:
 
 ```bash
-cd "learn data analysis"
+cd data_analytics_learning_app
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r scripts/requirements.txt
@@ -204,14 +217,17 @@ Read the full architecture in [technical_design.md](technical_design.md), the de
 
 ## Verified in this build
 
-- `pnpm typecheck` passes.
-- `pnpm build` passes (~176 KB gzip initial JS, DuckDB split into a lazy chunk).
+- `npm run typecheck` passes.
+- `npm run build` passes (~178 KB gzip initial JS; DuckDB and the artifact exporter split into lazy chunks).
 - All **36 SQL/pandas solution pairs** execute and match.
 - Every starter is incomplete by design; the build rejects a passing starter.
 - SQL and pandas both run in Chrome with no console errors.
 - Route-switch code persistence, hints, gated solutions, readouts, project notes, and chart suggestions were exercised.
 - Light and dark modes were checked across landing, onboarding, desk, path, workroom, chart, lesson, pricing, and settings.
 - Dual proof opens from a solved workroom, compares both routes, and invites the second route when only one is complete.
+- Verified results restore after reload; the saved-result notice is explicit and the chart is preserved.
+- Readout review returns a 0–4 score and a specific missing-piece message.
+- Portfolio artifacts download as standalone HTML in both light and dark app themes.
 - Mobile layout has no page-level horizontal overflow at 390px.
 
 ## Data note
